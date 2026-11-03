@@ -1343,20 +1343,20 @@ body.wf-cursor-on * {
     height: 1px;
     background: var(--color-muted);
 }
-/* an arrowhead: two sides of a 7px square, turned to point along the line */
-.sv-link::after,
-.sv-elbow::after {
-    content: '';
+/* an arrowhead (agent-v6/Servers Head): a 5x9 chevron in the line's grey
+   and weight, its tip on the line's last pixel and centred on it */
+.sv-head {
     position: absolute;
-    width: 7px;
-    height: 7px;
-    border-top: 1px solid var(--color-muted);
-    border-right: 1px solid var(--color-muted);
+    overflow: visible;
 }
-.sv-link::after {
-    right: 1px;
-    top: -3px;
-    transform: rotate(45deg);
+.sv-head path {
+    fill: none;
+    stroke: var(--color-muted);
+    stroke-width: 1;
+}
+.sv-head-link {
+    right: 0;
+    top: -4px;
 }
 .sv-steps {
     display: flex;
@@ -1408,48 +1408,57 @@ body.wf-cursor-on * {
     border-right: 1px solid var(--color-muted);
     border-bottom-right-radius: 8px;
 }
-/* the arrowheads where the elbows meet the phone */
-.sv-elbow::after {
-    top: calc(32px + (100% - 32px) / 2 - 3px);
+/* the arrowheads where the elbows meet the phone, on the elbow's last run */
+.sv-head-in {
+    top: calc(32px + (100% - 32px) / 2 - 5px);
+    right: 0;
 }
-.sv-elbow-left::after {
-    right: 1px;
-    transform: rotate(45deg);
+.sv-head-back {
+    right: auto;
+    left: 0;
+    transform: scaleX(-1);
 }
-.sv-elbow-right::after {
-    left: 1px;
-    transform: rotate(-135deg);
-}
+/* each label sits on its elbow's last run, just above the line */
 .sv-elbow span {
     position: absolute;
-    top: 12px;
+    bottom: calc((100% - 32px) / 2 + 8px);
 }
 .sv-elbow-left span {
     left: 28px;
-    right: 8px;
+    right: 12px;
 }
 .sv-elbow-right span {
-    left: 8px;
+    left: 12px;
     right: 28px;
     text-align: right;
 }
-/* a phone, portrait at a phone's proportions, the two messages it gets in
-   its middle */
+/* a phone, portrait at a phone's proportions, its name top left and the
+   broken widget in its middle, where the two elbows arrive */
 .sv-phone {
+    position: relative;
     display: flex;
-    flex-direction: column;
+    align-items: center;
     justify-content: center;
-    gap: 8px;
     width: 120px;
     aspect-ratio: 1 / 2;
     margin-top: 32px;
-    padding: 16px 8px;
     border: 1px solid var(--color-muted);
     border-radius: 20px;
-    text-align: center;
 }
-.sv-message {
-    text-transform: uppercase;
+.sv-phone-name {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+}
+.sv-widget {
+    width: 64px;
+    height: 64px;
+}
+.sv-widget rect,
+.sv-widget path {
+    fill: none;
+    stroke: var(--color-muted);
+    stroke-width: 1;
 }
 @container (max-width: 440px) {
     .sv-row,
@@ -1471,23 +1480,32 @@ body.wf-cursor-on * {
         height: 12px;
     }
     /* the arrowhead turned to point down the stacked link */
-    .sv-link::after {
-        right: auto;
+    .sv-head-link {
         top: auto;
-        bottom: 1px;
-        left: -3px;
-        transform: rotate(135deg);
+        right: auto;
+        bottom: -2px;
+        left: -2px;
+        transform: rotate(90deg);
     }
+    /* a smaller phone, so the labels on either side have room */
     .sv-phone {
-        width: 112px;
+        width: 96px;
+    }
+    .sv-widget {
+        width: 48px;
+        height: 48px;
+    }
+    .sv-phone-name {
+        top: 12px;
+        left: 12px;
     }
     .sv-elbow-left span {
-        left: 24px;
-        right: 4px;
+        left: 20px;
+        right: 2px;
     }
     .sv-elbow-right span {
-        left: 4px;
-        right: 24px;
+        left: 2px;
+        right: 20px;
     }
 }
 /* Turn's chips under a hatched header: a line under them */

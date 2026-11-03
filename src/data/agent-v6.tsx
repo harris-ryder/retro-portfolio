@@ -144,55 +144,27 @@ export const agentV6: Project = {
       </>,
       media: (
         <Servers
-          label="A legacy turn ran on the agent worker, writing and regex-checking, replying with the files saved, then marking the run done and telling the phone. Only then did a separate build worker compile the widget and tell the phone whether it passed, so the phone could hear the widget was ready and that its build failed."
+          label="A legacy turn ran on the agent worker, writing and regex-checking, replying with the files saved, then marking the run done and telling the phone. Only then did a separate build worker compile the widget and tell the phone whether it passed, so the phone heard from the agent that the build was complete and from the build worker that the code was broken, and showed a broken widget."
           servers={[
             { name: 'Agent worker', line: 'The turn', steps: [['Write', 'Regex check'], ['Reply', 'Files saved'], ['Run done', 'Phone told']] },
             { name: 'Build worker', line: 'After the turn', steps: [['Compile', 'Pass or fail']] },
           ]}
-          told={['Agent: done', 'Build: pass or fail']}
-          phone={['Widget ready', 'Build failed']}
+          told={['Agent: build complete', 'Build: code broken']}
         />
       ),
       bare: true,
     },
-    {
-      title: 'How I found it',
-      level: 2,
-      body: <>
-        <p>I read the agent end to end, rendered its prompt and tool schemas to count what each step sent, and traced one turn from phone to database. The numbers made the argument.</p>
-        <p>Then I ran it at volume on a phone, with 100 prompts in two sizes, each captured at the first rendered frame. Seven builds never rendered. I wrote the flaws up in one list so the rewrite could be checked against it. None of them should survive.</p>
-      </>,
-      media: (
-        <Bars
-          shared
-          groups={[
-            { name: 'Cached, once an hour', tag: '12.6k', bars: [
-              { name: 'Static prompt', value: 7.5, shown: '7.5k', tone: 'light' },
-              { name: 'Tool schemas', value: 5.1, shown: '5.1k', tone: 'light' },
-            ] },
-            { name: 'Uncached, every step', tag: '12.9k', line: 'Sent again on all six steps, about 77k a turn', bars: [
-              { name: 'Context', value: 0.8, shown: '0.8k' },
-              { name: 'Pasted audio module', value: 8.4, shown: '8.4k' },
-              { name: 'Location + storage', value: 3.6, shown: '3.6k' },
-            ] },
-          ]}
-          label="Input tokens sent on each step of a six-step audio widget turn, split into cached and uncached parts"
-        />
-      ),
-      bare: true,
-    },
-
     // ------------------------------------------------------------ 3
     {
       title: 'The new agent',
-      body: <p>One model in one thread, eight tools, and the compiler inside the loop. About 1,800 lines against 18,400.</p>,
+      body: <p>One model in one thread (no helper models, no sub-agents), eight tools, and the compiler inside the loop. About 1,800 lines against 18,400.</p>,
     },
     {
       title: 'How it works',
       level: 2,
       body: <>
         <p>The loop is 126 lines. It calls the model, runs its tools, appends the results and repeats. TypeScript runs after every write and its errors go back to the model. When the model stops, TypeScript and Metro must both pass before the turn can end. Three red builds end it with a plain apology.</p>
-        <p>All edits happen on a temp copy; only a green turn is saved, so a failed turn leaves no half-made version. A declare tool writes the tested modules as read-only files and returns their imports and type signatures, so nothing is retyped and a wrong import is a type error.</p>
+        <p>Each turn starts by copying the widget into a temp folder, and every edit happens there. Only when the widget is finished and has compiled is it saved to the database, in one write rather than one per file, so a failed turn leaves no half-made version. A declare tool writes the tested modules as read-only files and returns their imports and type signatures, so nothing is retyped and a wrong import is a type error.</p>
       </>,
       media: (
         <Turn

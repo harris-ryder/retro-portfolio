@@ -3,8 +3,7 @@ import React from 'react'
 /** Measures as horizontal bars, in titled groups: a name (and a grey detail
  *  under it), a bar in proportion and the figure at the column's end. Dark for
  *  what the chapter is about, light for what it is set against. Each group is
- *  scaled to its own longest bar unless `shared`, when every group is scaled
- *  to the longest of all. Drawn with Turn's frame and type (see .turn in
+ *  scaled to its own longest bar. Drawn with Turn's frame and type (see .turn in
  *  globals.css); on a narrow column a name sits above its bar. */
 
 export interface Bar {
@@ -22,12 +21,11 @@ export interface BarGroup {
   bars: Bar[]
 }
 
-export function BarGroups({ groups, shared }: { groups: BarGroup[]; shared?: boolean }) {
-  const all = Math.max(...groups.flatMap(g => g.bars.map(b => b.value)))
+export function BarGroups({ groups }: { groups: BarGroup[] }) {
   return (
     <div className="bars-groups">
       {groups.map(group => {
-        const max = shared ? all : Math.max(...group.bars.map(b => b.value))
+        const max = Math.max(...group.bars.map(b => b.value))
         return (
           <div key={group.name} className="bars-group">
             <div className="turn-head">
@@ -56,10 +54,10 @@ export function BarGroups({ groups, shared }: { groups: BarGroup[]; shared?: boo
   )
 }
 
-export function Bars({ groups, shared, label }: { groups: BarGroup[]; shared?: boolean; label: string }) {
+export function Bars({ groups, label }: { groups: BarGroup[]; label: string }) {
   return (
     <div className="turn" role="img" aria-label={label}>
-      <BarGroups groups={groups} shared={shared} />
+      <BarGroups groups={groups} />
     </div>
   )
 }
