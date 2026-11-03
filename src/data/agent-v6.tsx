@@ -187,7 +187,7 @@ export const agentV6: Project = {
     {
       title: 'Results',
       level: 2,
-      body: <p>The first runs did exactly what the legacy agent did, with nothing broken, on the same model. Then came the part the legacy agent could not do. Its regexes needed the strongest model to stay out of trouble. The new agent checks its own work, so it can run a much smaller model, and it lost nothing in the move. The legacy agent&apos;s cost is estimated from its tokens at list price; the new agent&apos;s is what was billed.</p>,
+      body: <p>The first runs did exactly what the legacy agent did, with nothing broken, on the same model. Then came the part the legacy agent could not do. Its regexes needed the strongest model to stay out of trouble. The new agent checks its own work, so it can run a much smaller model, and it lost nothing in the move.</p>,
       media: (
         <Bars
           groups={[
