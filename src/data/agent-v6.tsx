@@ -174,7 +174,7 @@ export const agentV6: Project = {
             {
               name: 'Loop', tag: 'Luna', lines: ['126 lines, 8 tools', 'tsc after every write, its errors back to the model'],
               chips: ['declare', 'fits', 'write', 'edit', 'delete', 'ask', 'search', 'fetch'],
-              note: 'declare writes 11 capability modules, 29 hooks, app links and theme tokens, read-only',
+              note: 'declare writes 11 capability modules for phone features, 28 tested API access points for live data, app links and theme tokens, read-only',
             },
             { name: 'Finish gate', lines: ['tsc and Metro must pass', 'Three red builds end the turn'] },
             { name: 'Save', lines: ['The next version and spec, only on green'] },
