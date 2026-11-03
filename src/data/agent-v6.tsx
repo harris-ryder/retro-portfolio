@@ -172,7 +172,7 @@ export const agentV6: Project = {
             { name: 'Stage', lines: ["The previous version's files, into a temp dir"] },
             { name: 'Prompt', lines: ['56 lines of rules, the files inlined, the spec'] },
             {
-              name: 'Loop', tag: 'One model', lines: ['126 lines, 8 tools', 'tsc after every write, its errors back to the model'],
+              name: 'Loop', tag: 'Luna', lines: ['126 lines, 8 tools', 'tsc after every write, its errors back to the model'],
               chips: ['declare', 'fits', 'write', 'edit', 'delete', 'ask', 'search', 'fetch'],
               note: 'declare writes 11 capability modules, 29 hooks, app links and theme tokens, read-only',
             },
