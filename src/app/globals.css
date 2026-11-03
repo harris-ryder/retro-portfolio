@@ -7,9 +7,9 @@
     --color-*: initial;
     --color-body: #323232;   /* running text */
     --color-muted: #838383;  /* Radix gray-10; labels, captions, breadcrumbs, index numbers, article titles */
-    --color-faint: #b4b4b4;  /* chapter list, dim ascii, every container's border */
+    --color-faint: #b4b4b4;  /* chapter list, every container's border */
     --color-line: #e3e3e3;   /* the video bar's rail */
-    --color-fill: #efefef;   /* the one grey fill (ascii highlights, phone pill) */
+    --color-fill: #efefef;   /* the one grey fill (diagram tags, phone pill) */
     --color-page: #ffffff;
     --color-link: #0000ee;
     --color-link-hover: #0000a8;
@@ -1400,33 +1400,203 @@ body.wf-cursor-on * {
         height: 12px;
     }
 }
-/* a figure drawn in monospace text (see components/agent-v6/Ascii): the site's
-   greys only; the focal thing is black and bold, what failed is quiet and underlined */
-.ascii,
-.ascii * {
-    font-family: ui-monospace, 'SF Mono', 'Menlo', 'Cascadia Code', 'Roboto Mono', monospace;
+/* Turn's chips under a hatched header: a line under them */
+.turn-note {
+    margin-top: 12px;
 }
-.ascii {
-    margin: 0;
-    /* 79 columns fit the card at 13px; narrower cards scale the type down */
-    font-size: min(13px, 2.1cqw);
-    line-height: 1.6;
+/* Bars (agent-v6/Bars): name, bar, figure, in columns every group shares
+   through subgrids, so the bars start and end on one line */
+.bars-groups {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr) max-content;
+    column-gap: 16px;
+    row-gap: 32px;
+}
+.bars-group,
+.bars {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+}
+.bars-group > .turn-head,
+.bars-group > .turn-line {
+    grid-column: 1 / -1;
+}
+.bars {
+    align-items: center;
+    row-gap: 12px;
+    margin-top: 12px;
+    font-size: 10px;
+    line-height: 16px;
     color: var(--color-body);
-    white-space: pre;
-    overflow-x: auto;
-    font-variant-ligatures: none;
 }
-.ascii-d { color: var(--color-faint); }
-.ascii-a { color: var(--color-body); font-weight: 600; }
-.ascii-g { color: var(--color-body); }
-.ascii-r { color: var(--color-muted); text-decoration: underline; text-underline-offset: 3px; }
-.ascii-b { color: var(--color-body); font-weight: 600; }
-/* a chart title: the margin opens a gap smaller than a blank line */
-.ascii-t { display: inline-block; vertical-align: top; margin-bottom: 4px; color: var(--color-body); font-weight: 600; }
-.ascii-p,
-.ascii-h {
-    background: var(--color-fill);
+.bars-track {
+    height: 8px;
+}
+.bars-fill {
+    height: 100%;
+    min-width: 1px;
+}
+.bars-dark { background: var(--color-body); }
+.bars-light { background: var(--color-faint); }
+.bars-value {
+    text-align: right;
+}
+@container (max-width: 400px) {
+    .bars-groups {
+        grid-template-columns: minmax(0, 1fr) max-content;
+    }
+    .bars {
+        row-gap: 4px;
+    }
+    .bars-label {
+        grid-column: 1 / -1;
+    }
+    .bars-label:not(:first-child) {
+        margin-top: 8px;
+    }
+}
+/* Flow (agent-v6/Flow): one box per pipeline, its steps as linked chips */
+.fl-row + .fl-row {
+    margin-top: 24px;
+}
+.fl-steps {
+    display: flex;
+    flex-wrap: wrap;
+    row-gap: 8px;
+    margin-top: 12px;
+}
+.fl-item {
+    display: flex;
+    align-items: center;
+}
+.fl-step {
+    text-transform: uppercase;
+}
+.fl-what {
+    color: var(--color-muted);
+}
+.fl-link {
+    width: 12px;
+    height: 1px;
+    background: var(--color-muted);
+}
+/* where the run stops: the link dashed, a little longer */
+.fl-cut {
+    width: 24px;
+    height: 0;
+    background: none;
+    border-top: 1px dashed var(--color-muted);
+}
+/* Sweep (agent-v6/Sweep): a square per widget version */
+.sw-keys,
+.vs-keys {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    margin-top: 16px;
+    font-size: 10px;
+    line-height: 16px;
+    color: var(--color-muted);
+}
+.sw-keys span,
+.vs-keys span {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.sw-keys .sw-cell {
+    width: 8px;
+    height: 8px;
+}
+.sw-grid {
+    display: grid;
+    grid-template-columns: repeat(24, 1fr);
+    gap: 4px;
+    margin-top: 16px;
+}
+.sw-cell {
+    display: block;
+    aspect-ratio: 1;
+}
+.sw-ok { background: var(--color-line); }
+.sw-stuck { background: var(--color-body); }
+.sw-blank { box-shadow: inset 0 0 0 1px var(--color-body); }
+/* Versions (agent-v6/Versions): a row of version chips per widget */
+.vs-keys .mp-file {
+    padding: 0 4px;
+}
+.vs-rows {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    align-items: center;
+    gap: 8px 16px;
+    margin-top: 16px;
+    margin-bottom: 32px;
+    font-size: 10px;
+    line-height: 16px;
     color: var(--color-body);
-    border-radius: 2px;
 }
-.ascii-h { color: var(--color-body); font-weight: 600; }
+.vs-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+.vs-chips .turn-tag {
+    align-self: center;
+}
+.vs-chips .mp-file {
+    padding: 0 4px;
+}
+.vs-legacy {
+    border-color: var(--color-muted);
+    color: var(--color-muted);
+}
+.vs-broken {
+    border: 1px dashed var(--color-muted);
+    color: var(--color-muted);
+}
+/* Scores (agent-v6/Scores): a ruled table */
+.sc-table {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) repeat(var(--sc-cols), max-content);
+    font-size: 10px;
+    line-height: 16px;
+    color: var(--color-muted);
+}
+.sc-head,
+.sc-cell {
+    padding: 8px 0;
+}
+.sc-head {
+    padding-top: 0;
+}
+.sc-cell {
+    border-top: 1px solid var(--color-line);
+}
+.sc-num {
+    padding-left: 16px;
+    text-align: right;
+}
+.sc-focus {
+    color: var(--color-body);
+}
+@container (max-width: 400px) {
+    .sc-table {
+        grid-template-columns: repeat(var(--sc-cols), minmax(0, 1fr));
+    }
+    .sc-corner {
+        display: none;
+    }
+    .sc-name {
+        grid-column: 1 / -1;
+        padding-bottom: 0;
+    }
+    .sc-num {
+        padding-left: 8px;
+    }
+    .sc-num.sc-cell {
+        padding-top: 4px;
+        border-top: 0;
+    }
+}

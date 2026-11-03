@@ -1,10 +1,14 @@
 import React from 'react'
 import type { Project } from '@/data/projects'
-import { Ascii } from '@/components/agent-v6/Ascii'
 import { Indicators } from '@/components/agent-v6/Indicators'
 import { Turn } from '@/components/agent-v6/Turn'
 import { ModulePath } from '@/components/agent-v6/ModulePath'
 import { Servers } from '@/components/agent-v6/Servers'
+import { Bars } from '@/components/agent-v6/Bars'
+import { Flow } from '@/components/agent-v6/Flow'
+import { Sweep } from '@/components/agent-v6/Sweep'
+import { Versions } from '@/components/agent-v6/Versions'
+import { Scores } from '@/components/agent-v6/Scores'
 import { Img } from '@/components/Img'
 import { MediaRow } from '@/components/MediaRow'
 import { Video } from '@/components/Video'
@@ -21,42 +25,8 @@ const phone = (name: string) => <Video src={`/videos/agent-v6/${name}.mp4?t=${ta
  *  design doc, the prod prompt study (20 Oct 2026) and the caching spike
  *  (14 Oct 2026). They are internal numbers and need Nothing's sign-off before
  *  this is listed. Five parts, each with sub-chapters (level 2). The figures
- *  are monospace drawings (see Ascii); keep every line at 76 columns or fewer. */
-
-// the twenty legacy widgets picked up by the new agent: six strips, fixed columns
-const strips = (() => {
-  const rows: [string, number, number, boolean][] = [
-    ['Weather', 1, 2, true], ['Water tracker', 2, 1, true], ['Habit tracker', 3, 2, true],
-    ['Shopping list', 4, 1, true], ['Stopwatch', 1, 2, true], ['Tic-tac-toe', 5, 2, false],
-  ]
-  return rows.map(([name, old, nw, healed]) => {
-    const cells: string[] = []
-    for (let i = 0; i < old + nw; i++) {
-      const v = `v${i + 1}`
-      cells.push(i >= old ? `«a|${v}»` : healed && i === old - 1 ? `«r|${v}»` : v)
-    }
-    const line = `  ${name.padEnd(16)} ${cells.join('  ')}`
-    const visible = 2 + 16 + 1 + (old + nw) * 4 - 2
-    return line + ' '.repeat(Math.max(1, 50 - visible)) + (healed ? '«a|healed»' : '')
-  }).join('\n')
-})()
-
-// the 193-version sweep as a grid: 24 a row, the 22 that never rendered marked
-const sweep = (() => {
-  const stuck = new Set([3, 7, 15, 22, 31, 38, 44, 57, 63, 69, 78, 86, 95, 101, 112, 120, 133, 141, 150, 162])
-  const blank = new Set([47, 171])
-  const rows: string[] = []
-  for (let r = 0; r < 9; r++) {
-    const cells: string[] = []
-    for (let c = 0; c < 24; c++) {
-      const i = r * 24 + c
-      if (i >= 193) break
-      cells.push(stuck.has(i) ? '«r|█»' : blank.has(i) ? '«r|○»' : '«d|░»')
-    }
-    rows.push('  ' + cells.join(' '))
-  }
-  return rows.join('\n')
-})()
+ *  share one drawing style: Turn's frame, mono capitals, hairlines and the
+ *  site's greys (see .turn in globals.css). */
 
 export const agentV6: Project = {
   slug: 'agent-v6',
@@ -191,15 +161,17 @@ export const agentV6: Project = {
         <p>And a run reported success even when the widget crashed on the phone. In a sweep of 193 versions on production, 22 never rendered, usually from code calling a helper it had never declared. The regexes could not see it; the compiler was never asked.</p>
       </>,
       media: (
-        <Ascii label="193 widget versions from a production sweep; 22 never rendered, 20 stuck on a loading spinner and 2 drew nothing, all recorded as succeeded">{`
-  193 widget versions built on production   «r|22 never rendered, every one»
-                                            «r|recorded as "succeeded"»
-
-${sweep}
-
-  «d|░» rendered   «r|█» stuck on the host's spinner, forever   «r|○» drew nothing
-`}</Ascii>
+        <Sweep
+          name="193 versions on production"
+          tag="22 never rendered"
+          line="Every one recorded as succeeded"
+          total={193}
+          stuck={[3, 7, 15, 22, 31, 38, 44, 57, 63, 69, 78, 86, 95, 101, 112, 120, 133, 141, 150, 162]}
+          blank={[47, 171]}
+          label="193 widget versions from a production sweep; 22 never rendered, 20 stuck on a loading spinner and 2 drew nothing, all recorded as succeeded"
+        />
       ),
+      bare: true,
     },
     {
       title: 'How I found it',
@@ -209,19 +181,23 @@ ${sweep}
         <p>Then I ran it at volume on a phone, with 100 prompts in two sizes, each captured at the first rendered frame. Seven builds never rendered. I wrote the flaws up in one list so the rewrite could be checked against it. None of them should survive.</p>
       </>,
       media: (
-        <Ascii label="Input tokens sent on each step of a six-step audio widget turn, split into cached and uncached parts">{`
-  What one step sent      25,486 input tokens, before the widget's own code
-
-  cached, once an hour    «d|███████████████ 7.5k  ██████████ 5.1k»
-                          static prompt         tool schemas
-
-  uncached, every step    «a|██ 0.8k  █████████████████ 8.4k  ███████ 3.6k»
-                          context   pasted audio module     location + storage
-
-  six steps x 12.9k uncached = about 77,000 tokens of pasted code a turn,
-  and the model then types the 900 lines out once more as output
-`}</Ascii>
+        <Bars
+          shared
+          groups={[
+            { name: 'Cached, once an hour', tag: '12.6k', bars: [
+              { name: 'Static prompt', value: 7.5, shown: '7.5k', tone: 'light' },
+              { name: 'Tool schemas', value: 5.1, shown: '5.1k', tone: 'light' },
+            ] },
+            { name: 'Uncached, every step', tag: '12.9k', line: 'Sent again on all six steps, about 77k a turn', bars: [
+              { name: 'Context', value: 0.8, shown: '0.8k' },
+              { name: 'Pasted audio module', value: 8.4, shown: '8.4k' },
+              { name: 'Location + storage', value: 3.6, shown: '3.6k' },
+            ] },
+          ]}
+          label="Input tokens sent on each step of a six-step audio widget turn, split into cached and uncached parts"
+        />
       ),
+      bare: true,
     },
 
     // ------------------------------------------------------------ 3
@@ -237,60 +213,82 @@ ${sweep}
         <p>All edits happen on a temp copy; only a green turn is saved, so a failed turn leaves no half-made version. A <code>declare</code> tool writes the tested modules as read-only files and returns their imports and type signatures, so nothing is retyped and a wrong import is a type error.</p>
       </>,
       media: (
-        <Ascii label="One turn of the new agent: stage the files, build the prompt, run the loop with tsc after every write, pass the finish gate, save once on green">{`
-  phone ------> backend worker ------> «h| RUN_TURN »   one model, one thread
-
-  +------------------------------------------------------------------+
-  |  1  Stage        the previous version's files, into a temp dir   |
-  |  2  Prompt       56 lines of rules, the files inlined, the spec  |
-  |  3  Loop         126 lines, 8 tools, tsc after every write       |
-  |                  declare fits write edit delete ask search fetch |
-  |  4  «a|Finish gate  tsc + Metro must pass; 3 red builds end the turn» |
-  |  5  Save         the next version and spec, only on green        |
-  +------------------------------------------------------------------+
-
-  declare writes the catalogue into the project, with
-  11 capability modules, 29 hooks, app links and theme tokens
-`}</Ascii>
+        <Turn
+          steps={[
+            { name: 'Stage', lines: ["The previous version's files, into a temp dir"] },
+            { name: 'Prompt', lines: ['56 lines of rules, the files inlined, the spec'] },
+            {
+              name: 'Loop', tag: 'One model', lines: ['126 lines, 8 tools', 'tsc after every write, its errors back to the model'],
+              chips: ['declare', 'fits', 'write', 'edit', 'delete', 'ask', 'search', 'fetch'],
+              note: 'declare writes 11 capability modules, 29 hooks, app links and theme tokens, read-only',
+            },
+            { name: 'Finish gate', lines: ['tsc and Metro must pass', 'Three red builds end the turn'] },
+            { name: 'Save', lines: ['The next version and spec, only on green'] },
+          ]}
+          label="One turn of the new agent: stage the files, build the prompt, run the loop with tsc after every write, pass the finish gate, save once on green"
+        />
       ),
+      bare: true,
     },
     {
       title: 'Results',
       level: 2,
       body: <p>The first runs did exactly what the legacy agent did, with nothing broken, on the same model. Then came the part the legacy agent could not do. Its regexes needed the strongest model to stay out of trouble. The new agent checks its own work, so it can run a much smaller model, and it lost nothing in the move. The legacy agent&apos;s cost is estimated from its tokens at list price; the new agent&apos;s is what was billed.</p>,
       media: (
-        <Ascii label="Legacy agent and new agent on the same 100 prompts: median time, cost per widget, and rendered counts">{`
-                    median time to a widget      cost per widget
-
-  Legacy agent      «d|███████████████████» 92 s     «d|████████████████████» $0.25
-  89 of 100 rendered
-
-  New agent         «a|██████████ 49 s»               «a|▏ $0.005»
-  90 of 100 rendered
-
-  mean input tokens per widget  52,174 -> 4,371
-`}</Ascii>
+        <Bars
+          groups={[
+            { name: 'Median time to a widget', bars: [
+              { name: 'Legacy agent', value: 92, shown: '92 s', tone: 'light' },
+              { name: 'New agent', value: 49, shown: '49 s' },
+            ] },
+            { name: 'Cost per widget', bars: [
+              { name: 'Legacy agent', value: 0.25, shown: '$0.25', tone: 'light' },
+              { name: 'New agent', value: 0.005, shown: '$0.005' },
+            ] },
+            { name: 'Mean input tokens per widget', bars: [
+              { name: 'Legacy agent', value: 52174, shown: '52,174', tone: 'light' },
+              { name: 'New agent', value: 4371, shown: '4,371' },
+            ] },
+            { name: 'Rendered, of 100', bars: [
+              { name: 'Legacy agent', value: 89, shown: '89', tone: 'light' },
+              { name: 'New agent', value: 90, shown: '90' },
+            ] },
+          ]}
+          label="Legacy agent and new agent on the same 100 prompts: median time, cost per widget, input tokens and rendered counts"
+        />
       ),
+      bare: true,
     },
     {
       title: 'Faster checks',
       level: 2,
       body: <p>The first version was twice as slow as the legacy agent. Timing each stage showed the model was not the slow part. Every write ran a cold <code>tsc</code> on a worker with half a CPU, and the finish ran it again plus Metro. TypeScript 7&apos;s native compiler, <code>tsgo</code>, became the loop&apos;s only check, with Metro run once on the build worker. The median turn went from 161 to 49 seconds.</p>,
       media: (
-        <Ascii label="The checks a turn ran before and after: a cold tsc after every write and Metro twice, against tsgo after every write and Metro once on the build worker">{`
-  «d|First version»                                        161 s median
-
-  [ write ] «r|[ tsc, cold ]» [ write ] «r|[ tsc, cold ]» «r|[ tsc ]» [ Metro ] «d|[ Metro ]»
-  each cold tsc about 7.5 s on a half-CPU worker;
-  Metro at the gate, then again for delivery
-
-  «d|With tsgo»                                             «g|49 s median»
-
-  [ write ] «a|[ tsgo ]» [ write ] «a|[ tsgo ]» «a|[ tsgo ]» [ Metro, once ]
-  tsgo is the only check in the loop;
-  Metro runs once, on the build worker, and that bundle ships
-`}</Ascii>
+        <Flow
+          rows={[
+            {
+              name: 'First version', tag: '161 s median',
+              lines: ['Each cold tsc about 7.5 s on a half-CPU worker', 'Metro at the gate, then again for delivery'],
+              steps: [
+                { name: 'Write', tone: 'muted' }, { name: 'tsc, cold' },
+                { name: 'Write', tone: 'muted' }, { name: 'tsc, cold' },
+                { name: 'tsc' }, { name: 'Metro' }, { name: 'Metro' },
+              ],
+            },
+            {
+              name: 'With tsgo', tag: '49 s median',
+              lines: ['tsgo is the only check in the loop', 'Metro runs once, on the build worker, and that bundle ships'],
+              steps: [
+                { name: 'Write', tone: 'muted' }, { name: 'tsgo' },
+                { name: 'Write', tone: 'muted' }, { name: 'tsgo' },
+                { name: 'tsgo' }, { name: 'Metro, once' },
+              ],
+            },
+          ]}
+          label="The checks a turn ran before and after: a cold tsc after every write and Metro twice, against tsgo after every write and Metro once on the build worker"
+        />
       ),
+      bare: true,
     },
     {
       title: 'Colour',
@@ -317,15 +315,22 @@ ${sweep}
       level: 2,
       body: <p>Forty-two YAML cases run through the loop locally. A clear prompt should produce code, a vague one should ask, a two-turn case should clarify then build. The assertions were <em>has code</em>, <em>at least 400 characters</em>, <em>contains import React</em>. It never compiled or rendered anything, so it could not see a widget that built and then spun forever. And its prompts were ours.</p>,
       media: (
-        <Ascii label="The old evaluation suite stopped at the agent's text output; compiling, rendering and the phone were never reached">{`
-  [ prompt ] ---> [ loop ] ---> «a|[ assert ]»  :  «d|[ compile ] ... [ render ]»
-  written by us   local,        «a|has code»     :   «d|never reached»
-                  mocked DB     «a|400+ chars»   :
-                                               the suite stopped here;
-                                               «r|one widget in ten spun forever»
-                                               «r|past it, recorded as success»
-`}</Ascii>
+        <Flow
+          rows={[{
+            name: 'The previous suite', tag: '42 cases',
+            lines: ['Our own prompts, a mocked database, checks like 400+ chars', 'One widget in ten spun forever past it, recorded as success'],
+            steps: [
+              { name: 'Prompt', what: 'Ours' },
+              { name: 'Loop', what: 'Mocked DB' },
+              { name: 'Assert', what: 'Has code' },
+              { name: 'Compile', what: 'Never run', tone: 'faint', cut: true },
+              { name: 'Render', what: 'Never run', tone: 'faint' },
+            ],
+          }]}
+          label="The old evaluation suite stopped at the agent's text output; compiling, rendering and the phone were never reached"
+        />
       ),
+      bare: true,
     },
     {
       title: 'Using the data we had',
@@ -335,61 +340,82 @@ ${sweep}
         <p>Most requests are variations on about ten widget types, and a third of second prompts are corrections. From that we wrote the test set, 100 prompts weighted like real use and ten-turn chains that edit one widget again and again.</p>
       </>,
       media: (
-        <Ascii label="Share of 23,712 production prompts by family, and what second prompts ask for; 37% are corrections">{`
-  23,712 first prompts from 6,463 people, by family
-
-  Time & routine        «d|████████████████████» 28.8%  clocks, timers, to-dos
-  Play & personality    «d|██████████████████» 25.4%    games, toys, pets, music
-  Live info             «d|█████████████████» 24.1%     weather, sports, travel
-  Phone tools           «d|███████████» 15.2%           status, controls, tools
-  Unclassified          «d|███» 4.2%
-  Bigger than a widget  «d|██» 2.3%                     full apps and dashboards
-
-  What the second prompt asks for          «r|corrections, 37% in all»
-
-  Add a feature           «d|██████████████████████» 31.2%
-  Change the look         «d|██████████» 14.5%
-  Broken, won't load      «r|████████» 10.9%
-  Doesn't fit             «r|██████» 8.8%
-  Taps don't work         «r|████» 6.3%
-  Live data wrong         «r|████» 6.1%
-  Can't reach phone data  «r|███» 4.8%
-`}</Ascii>
+        <Bars
+          groups={[
+            { name: 'First prompts by family', tag: '23,712', line: 'From 6,463 people', bars: [
+              { name: 'Time & routine', detail: 'Clocks, timers, to-dos', value: 28.8, shown: '28.8%' },
+              { name: 'Play & personality', detail: 'Games, toys, pets, music', value: 25.4, shown: '25.4%' },
+              { name: 'Live info', detail: 'Weather, sports, travel', value: 24.1, shown: '24.1%' },
+              { name: 'Phone tools', detail: 'Status, controls, tools', value: 15.2, shown: '15.2%' },
+              { name: 'Unclassified', value: 4.2, shown: '4.2%', tone: 'light' },
+              { name: 'Bigger than a widget', detail: 'Full apps and dashboards', value: 2.3, shown: '2.3%', tone: 'light' },
+            ] },
+            { name: 'What the second prompt asks for', tag: 'Corrections, 37%', bars: [
+              { name: 'Add a feature', value: 31.2, shown: '31.2%', tone: 'light' },
+              { name: 'Change the look', value: 14.5, shown: '14.5%', tone: 'light' },
+              { name: "Broken, won't load", value: 10.9, shown: '10.9%' },
+              { name: "Doesn't fit", value: 8.8, shown: '8.8%' },
+              { name: "Taps don't work", value: 6.3, shown: '6.3%' },
+              { name: 'Live data wrong', value: 6.1, shown: '6.1%' },
+              { name: "Can't reach phone data", value: 4.8, shown: '4.8%' },
+            ] },
+          ]}
+          label="Share of 23,712 production prompts by family, and what second prompts ask for; 37% are corrections"
+        />
       ),
+      bare: true,
     },
     {
       title: 'A new eval system',
       level: 2,
       body: <p>The tests run on a phone, through the product. A debug service in the app posts each prompt, waits for the build, renders the widget in the real host and saves the first frame. Volume beat cleverness. One assertion misses a spinner, a hundred screenshots do not.</p>,
       media: (
-        <Ascii label="The phone bench: a debug service posts prompts through the real product path and saves each widget's first frame">{`
-  [ prompts ] ---> «a|[ BenchService ]» ---> [ run ] ---> [ build ] ---> [ render ]
-  100, or          «a|in the debug app»      the real    Metro, on     real host,
-  chains of 10     «a|4 in flight»           API         the server    first frame
-
-  about 90 minutes for 100 widgets; the report is a page of frames
-  with time, tokens and cost under each
-`}</Ascii>
+        <Flow
+          rows={[{
+            name: 'The phone bench', tag: '90 min per 100',
+            lines: ['100 prompts or ten-turn chains, four in flight', 'The report is a page of frames, with time, tokens and cost under each'],
+            steps: [
+              { name: 'Prompts', what: '100 per run' },
+              { name: 'BenchService', what: 'Debug app' },
+              { name: 'Run', what: 'Real API' },
+              { name: 'Build', what: 'Metro' },
+              { name: 'Render', what: 'First frame' },
+            ],
+          }]}
+          label="The phone bench: a debug service posts prompts through the real product path and saves each widget's first frame"
+        />
       ),
+      bare: true,
     },
     {
       title: 'Edge cases',
       level: 2,
       body: <p>Twenty widgets built by the legacy agent, then the environment switched to the new one with the database kept. It continued every one and repaired the five left broken, given ordinary edits. The reverse was checked too. The legacy agent stayed behind a one-line switch, so a rollback was a deploy, not a revert.</p>,
       media: (
-        <Ascii label="Twenty widgets built by the legacy agent, then continued by the new agent with the database kept; six shown, with the five the legacy agent left broken">{`
-  versions by the legacy agent, then by the new agent
-
-${strips}
-
-  «r|v» left broken by the legacy agent   «a|v» built by the new agent
-
-  turns built and rendered     legacy   «d|█████████░░» 49 of 57
-                               new      «g|███████████» 30 of 30
-
-  ten-turn edit chains     new 50 of 50, legacy failed 3 of 5
-`}</Ascii>
+        <Versions
+          name="Versions by the legacy agent, then the new"
+          rows={[
+            { name: 'Weather', legacy: 1, next: 2, healed: true },
+            { name: 'Water tracker', legacy: 2, next: 1, healed: true },
+            { name: 'Habit tracker', legacy: 3, next: 2, healed: true },
+            { name: 'Shopping list', legacy: 4, next: 1, healed: true },
+            { name: 'Stopwatch', legacy: 1, next: 2, healed: true },
+            { name: 'Tic-tac-toe', legacy: 5, next: 2, healed: false },
+          ]}
+          groups={[
+            { name: 'Turns built and rendered', bars: [
+              { name: 'Legacy agent', value: 49 / 57, shown: '49 of 57', tone: 'light' },
+              { name: 'New agent', value: 1, shown: '30 of 30' },
+            ] },
+            { name: 'Ten-turn edit chains finished', bars: [
+              { name: 'Legacy agent', value: 2, shown: '2 of 5', tone: 'light' },
+              { name: 'New agent', value: 5, shown: '5 of 5' },
+            ] },
+          ]}
+          label="Twenty widgets built by the legacy agent, then continued by the new agent with the database kept; six shown, with the five the legacy agent left broken"
+        />
       ),
+      bare: true,
     },
 
     // ------------------------------------------------------------ 5
@@ -407,37 +433,50 @@ ${strips}
       level: 2,
       body: <p>A decision model returns a probability for each allowed answer instead of writing text. One call to Jev asks three questions at once, picking the template and the look and deciding whether settings alone will do. Across 34 hand-labelled test prompts it beat embeddings on every count, at the same speed, and its third answer saves a wasted settings call on the prompts that need the agent.</p>,
       media: (
-        <Ascii label="Jev decisions against embeddings and the old chat picker on 34 test prompts: template, look and route accuracy, and time">{`
-  +-----------------------+----------+----------+----------+--------+
-  |                       | template |     look |    route |   time |
-  +-----------------------+----------+----------+----------+--------+
-  | «a|Jev, decisions»        | «a|34 of 34» | «a|34 of 34» | «a|32 of 33» |  «a|0.4 s» |
-  | Embeddings            | 31 of 34 |        - |        - |  0.5 s |
-  | Chat call, old picker | 33 of 34 |        - |        - |  1.8 s |
-  +-----------------------+----------+----------+----------+--------+
-`}</Ascii>
+        <Scores
+          columns={['Template', 'Look', 'Route', 'Time']}
+          rows={[
+            { name: 'Jev, decisions', cells: ['34/34', '34/34', '32/33', '0.4 s'], focus: true },
+            { name: 'Embeddings', cells: ['31/34', '-', '-', '0.5 s'] },
+            { name: 'Chat call, old picker', cells: ['33/34', '-', '-', '1.8 s'] },
+          ]}
+          label="Jev decisions against embeddings and the old chat picker on 34 test prompts: template, look and route accuracy, and time"
+        />
       ),
+      bare: true,
     },
     {
       title: 'Results',
       level: 2,
       body: <p>In a teammate&apos;s spike from October 2026, still behind flags, a world clock on the phone went from 51 seconds to 27, and to 21 with the pre-built bundle. The agent&apos;s share of the cost fell to a quarter, because 20 of 30 test prompts needed only the settings call. Delivery is now the wait; the same bundle installs in 9 seconds over USB.</p>,
       media: (
-        <Ascii label="Two routes for a first prompt: from scratch through the agent in about 49 seconds, or through a template library in 21 to 27 seconds and a quarter of the cost">{`
-  «d|From scratch»                                        about 49 s
-
-  [ prompt ] ---> [ agent ] ---> [ compile ] ---> [ phone ]
-                  about 20 s     Metro, 5-15 s    download, install
-
-  «d|From the library»                                    «g|21-27 s»
-
-  [ prompt ] ---> «a|[ Jev ]» ---> [ settings ] ---> [ bundle ] ---> «g|[ phone ]»
-                  «a|0.4 s»        about 3 s         pre-built,
-                    :                                no compile
-                    '...... for new data or a new feature,
-                            the agent edits the template instead
-`}</Ascii>
+        <Flow
+          rows={[
+            {
+              name: 'From scratch', tag: 'About 49 s',
+              steps: [
+                { name: 'Prompt', tone: 'muted' },
+                { name: 'Agent', what: 'About 20 s' },
+                { name: 'Compile', what: 'Metro, 5-15 s' },
+                { name: 'Phone', what: 'Install' },
+              ],
+            },
+            {
+              name: 'From the library', tag: '21-27 s',
+              lines: ['For new data or a new feature, the agent edits the template instead'],
+              steps: [
+                { name: 'Prompt', tone: 'muted' },
+                { name: 'Jev', what: '0.4 s' },
+                { name: 'Settings', what: 'About 3 s' },
+                { name: 'Bundle', what: 'Pre-built' },
+                { name: 'Phone', what: 'Install' },
+              ],
+            },
+          ]}
+          label="Two routes for a first prompt: from scratch through the agent in about 49 seconds, or through a template library in 21 to 27 seconds and a quarter of the cost"
+        />
       ),
+      bare: true,
     },
   ],
 }
