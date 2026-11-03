@@ -174,7 +174,7 @@ export const agentV6: Project = {
             {
               name: 'Loop', tag: 'Luna', lines: ['126 lines, 8 tools', 'tsc after every write, its errors back to the model'],
               chips: ['declare', 'fits', 'write', 'edit', 'delete', 'ask', 'search', 'fetch'],
-              note: 'declare writes 11 capability modules for phone features, 28 tested API access points for live data, app links and theme tokens, read-only',
+              note: 'declare writes 11 capability modules for phone features, app links and theme tokens, read-only',
             },
             { name: 'Finish gate', lines: ['tsc and Metro must pass', 'Three red builds end the turn'] },
             { name: 'Save', lines: ['The next version and spec, only on green'] },
@@ -223,19 +223,21 @@ export const agentV6: Project = {
             {
               name: 'First version', tag: '161 s median',
               lines: ['Each cold tsc about 7.5 s on a half-CPU worker', 'Metro at the gate, then again for delivery'],
+              workers: ['Agent worker', 'Build worker'],
               steps: [
                 { name: 'Write', tone: 'muted' }, { name: 'tsc, cold' },
                 { name: 'Write', tone: 'muted' }, { name: 'tsc, cold' },
-                { name: 'tsc' }, { name: 'Metro' }, { name: 'Metro' },
+                { name: 'tsc' }, { name: 'Metro' }, { name: 'Metro', away: true },
               ],
             },
             {
               name: 'With tsgo', tag: '49 s median',
               lines: ['tsgo is the only check in the loop', 'Metro runs once, on the build worker, and that bundle ships'],
+              workers: ['Agent worker', 'Build worker'],
               steps: [
                 { name: 'Write', tone: 'muted' }, { name: 'tsgo' },
                 { name: 'Write', tone: 'muted' }, { name: 'tsgo' },
-                { name: 'tsgo' }, { name: 'Metro, once' },
+                { name: 'tsgo' }, { name: 'Metro, once', away: true },
               ],
             },
           ]}

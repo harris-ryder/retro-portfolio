@@ -1589,6 +1589,45 @@ body.wf-cursor-on * {
     height: 1px;
     background: var(--color-muted);
 }
+/* a step on another worker hangs under the last step of the first lane:
+   an arrow down, the chip, then the worker's name. The steps keep room
+   under them for it, whichever chip ends up last when they wrap. */
+.fl-worker {
+    margin-top: 12px;
+}
+.fl-worker + .fl-steps {
+    margin-top: 8px;
+}
+.fl-chip {
+    position: relative;
+}
+.fl-lanes {
+    margin-bottom: 64px;
+}
+.fl-away {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transform: translateX(-50%);
+    white-space: nowrap;
+}
+.fl-away .turn-line {
+    margin-top: 4px;
+}
+.fl-drop {
+    position: relative;
+    width: 1px;
+    height: 16px;
+    background: var(--color-muted);
+}
+.fl-drop-head {
+    bottom: -2px;
+    left: -2px;
+    transform: rotate(90deg);
+}
 /* where the run stops: the link dashed, a little longer */
 .fl-cut {
     width: 24px;

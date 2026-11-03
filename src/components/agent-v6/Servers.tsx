@@ -10,7 +10,7 @@ import React from 'react'
  *  column the servers stack and their steps wrap. */
 
 // an arrowhead in the line's own grey and weight, its tip on the line's centre
-function Head({ className }: { className: string }) {
+export function Head({ className }: { className: string }) {
   return (
     <svg className={`sv-head ${className}`} width="5" height="9" viewBox="0 0 5 9" aria-hidden>
       <path d="M0 0.5 L4.5 4.5 L0 8.5" />
