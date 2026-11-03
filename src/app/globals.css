@@ -1338,9 +1338,25 @@ body.wf-cursor-on * {
     padding: 12px;
 }
 .sv-link {
+    position: relative;
     flex: 1 0 16px;
     height: 1px;
     background: var(--color-muted);
+}
+/* an arrowhead: two sides of a 7px square, turned to point along the line */
+.sv-link::after,
+.sv-elbow::after {
+    content: '';
+    position: absolute;
+    width: 7px;
+    height: 7px;
+    border-top: 1px solid var(--color-muted);
+    border-right: 1px solid var(--color-muted);
+}
+.sv-link::after {
+    right: 1px;
+    top: -3px;
+    transform: rotate(45deg);
 }
 .sv-steps {
     display: flex;
@@ -1384,11 +1400,25 @@ body.wf-cursor-on * {
     left: 16px;
     right: 0;
     border-left: 1px solid var(--color-muted);
+    border-bottom-left-radius: 8px;
 }
 .sv-elbow-right::before {
     left: 0;
     right: 16px;
     border-right: 1px solid var(--color-muted);
+    border-bottom-right-radius: 8px;
+}
+/* the arrowheads where the elbows meet the phone */
+.sv-elbow::after {
+    top: calc(32px + (100% - 32px) / 2 - 3px);
+}
+.sv-elbow-left::after {
+    right: 1px;
+    transform: rotate(45deg);
+}
+.sv-elbow-right::after {
+    left: 1px;
+    transform: rotate(-135deg);
 }
 .sv-elbow span {
     position: absolute;
@@ -1403,25 +1433,20 @@ body.wf-cursor-on * {
     right: 28px;
     text-align: right;
 }
-/* a phone, portrait, with a speaker slot over the two messages it gets */
+/* a phone, portrait at a phone's proportions, the two messages it gets in
+   its middle */
 .sv-phone {
     display: flex;
     flex-direction: column;
+    justify-content: center;
     gap: 8px;
-    width: 128px;
+    width: 120px;
+    aspect-ratio: 1 / 2;
     margin-top: 32px;
-    padding: 12px 12px 32px;
+    padding: 16px 8px;
     border: 1px solid var(--color-muted);
-    border-radius: 16px;
+    border-radius: 20px;
     text-align: center;
-}
-.sv-phone::before {
-    content: '';
-    align-self: center;
-    width: 24px;
-    height: 4px;
-    border-radius: 2px;
-    background: var(--color-line);
 }
 .sv-message {
     text-transform: uppercase;
@@ -1444,6 +1469,14 @@ body.wf-cursor-on * {
     }
     .sv-step-link {
         height: 12px;
+    }
+    /* the arrowhead turned to point down the stacked link */
+    .sv-link::after {
+        right: auto;
+        top: auto;
+        bottom: 1px;
+        left: -3px;
+        transform: rotate(135deg);
     }
     .sv-phone {
         width: 112px;
