@@ -157,7 +157,7 @@ export const agentV6: Project = {
     // ------------------------------------------------------------ 3
     {
       title: 'The new agent',
-      body: <p>One model in one thread (no helper models, no sub-agents), eight tools, and the compiler inside the loop. About 1,800 lines against 18,400.</p>,
+      body: <p>One model in one thread (no helper models, no sub-agents), eight tools, and the compiler inside the loop. The code was reduced from 18,400 lines to about 1,800.</p>,
     },
     {
       title: 'How it works',
