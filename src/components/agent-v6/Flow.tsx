@@ -4,11 +4,13 @@ import { Head } from './Servers'
 /** Pipelines, one box each, read left to right: the box's name and lines, then
  *  its steps as chips joined by hairlines. Dark for a step that runs, muted
  *  for one that is only context, faint for one never reached; a dashed link
- *  marks where the run stops. A step marked `away` runs on another worker: it
- *  drops onto a second lane under the last step, joined by an arrow, with that
- *  worker's name under it and the first worker's name over the first lane.
- *  On a narrow column the chips wrap, each carrying its link with it. Drawn
- *  with Turn's frame, type and hairlines (see .turn in globals.css). */
+ *  marks where the run stops. A step marked `away` runs on another worker: the
+ *  steps then sit in two named lanes on one grid, and the away step carries
+ *  the timeline on one column past the last, on the lower lane, reached by an
+ *  arrow that drops from that last step and turns right. On a narrow column
+ *  the chips wrap, each carrying its link with it, and the lanes become two
+ *  wrapped runs under their names. Drawn with Turn's frame, type and
+ *  hairlines (see .turn in globals.css). */
 
 export interface FlowStep {
   name: string
@@ -39,6 +41,31 @@ function Chip({ step }: { step: FlowStep }) {
   )
 }
 
+// two lanes on a grid: chips in odd columns, links in even ones, the away
+// step one column past the last, and the drop in the last step's column
+function Lanes({ here, away, workers }: { here: FlowStep[]; away: FlowStep; workers: [string, string] }) {
+  const last = 2 * here.length - 1
+  const at = (column: number | string, row: number) => ({ gridColumn: column, gridRow: row })
+  return (
+    <div className="fl-lanes" style={{ gridTemplateColumns: `repeat(${last + 2}, auto)` }}>
+      <div className="turn-line fl-lane-name" style={at('1 / -1', 1)}>{workers[0]}</div>
+      {here.map((step, i) => (
+        <div key={i} className="fl-item">
+          {i > 0 && <div className="fl-link" style={at(2 * i, 2)} />}
+          <div className="fl-cell" style={at(2 * i + 1, 2)}><Chip step={step} /></div>
+        </div>
+      ))}
+      <div className="turn-line fl-lane-name fl-lane-low" style={at(`1 / ${last}`, 3)}>{workers[1]}</div>
+      <div className="fl-drop" style={at(last, 3)} />
+      <div className="fl-turn" style={at(last, 4)} />
+      <div className="fl-item">
+        <div className="fl-link fl-link-in" style={at(last + 1, 4)}><Head className="fl-head" /></div>
+        <div className="fl-cell" style={at(last + 2, 4)}><Chip step={away} /></div>
+      </div>
+    </div>
+  )
+}
+
 export function Flow({ rows, label }: { rows: FlowRow[]; label: string }) {
   return (
     <div className="turn" role="img" aria-label={label}>
@@ -52,24 +79,16 @@ export function Flow({ rows, label }: { rows: FlowRow[]; label: string }) {
               {row.tag && <span className="turn-tag">{row.tag}</span>}
             </div>
             {row.lines?.map(line => <div key={line} className="turn-line">{line}</div>)}
-            {away && row.workers && <div className="turn-line fl-worker">{row.workers[0]}</div>}
-            <div className={away ? 'fl-steps fl-lanes' : 'fl-steps'}>
-              {here.map((step, i) => (
-                <div key={i} className="fl-item">
-                  {i > 0 && <div className={step.cut ? 'fl-link fl-cut' : 'fl-link'} />}
-                  <div className="fl-chip">
+            {away && row.workers ? <Lanes here={here} away={away} workers={row.workers} /> : (
+              <div className="fl-steps">
+                {row.steps.map((step, i) => (
+                  <div key={i} className="fl-item">
+                    {i > 0 && <div className={step.cut ? 'fl-link fl-cut' : 'fl-link'} />}
                     <Chip step={step} />
-                    {away && i === here.length - 1 && (
-                      <div className="fl-away">
-                        <div className="fl-drop"><Head className="fl-drop-head" /></div>
-                        <Chip step={away} />
-                        {row.workers && <div className="turn-line">{row.workers[1]}</div>}
-                      </div>
-                    )}
                   </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            )}
           </div>
         )
       })}

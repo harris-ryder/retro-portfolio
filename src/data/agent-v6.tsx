@@ -8,7 +8,7 @@ import { Bars } from '@/components/agent-v6/Bars'
 import { Flow } from '@/components/agent-v6/Flow'
 import { Versions } from '@/components/agent-v6/Versions'
 import { Scores } from '@/components/agent-v6/Scores'
-import { Img } from '@/components/Img'
+import { WidgetGrid } from '@/components/agent-v6/WidgetGrid'
 import { MediaRow } from '@/components/MediaRow'
 import { Video } from '@/components/Video'
 import { nothingPhone } from '@/data/phone'
@@ -254,11 +254,14 @@ export const agentV6: Project = {
         <p>They are built in OKLCH, so hue and saturation hold across the steps and every step&apos;s contrast against the others is known in advance.</p>
       </>,
       media: (
-        <MediaRow captions={['Nothing', 'Radix Indigo']}>
-          <Img src="/images/agent-v6/iss-nothing-4x4.webp" alt="The ISS tracker widget in the Nothing theme: dark grey with a red marker" width={720} height={720} />
-          <Img src="/images/agent-v6/iss-radix-indigo-4x4.webp" alt="The same ISS tracker in the Radix indigo scale" width={720} height={720} />
-        </MediaRow>
+        <WidgetGrid
+          widgets={[
+            { src: '/images/agent-v6/iss-nothing-4x4.webp', name: 'Nothing', alt: 'The ISS tracker widget in the Nothing theme: dark grey with a red marker' },
+            { src: '/images/agent-v6/iss-radix-indigo-4x4.webp', name: 'Radix Indigo', alt: 'The same ISS tracker in the Radix indigo scale' },
+          ]}
+        />
       ),
+      bare: true,
     },
 
     // ------------------------------------------------------------ 4
