@@ -258,6 +258,8 @@ export const agentV6: Project = {
           widgets={[
             { src: '/images/agent-v6/iss-nothing-4x4.webp', name: 'Nothing', alt: 'The ISS tracker widget in the Nothing theme: dark grey with a red marker' },
             { src: '/images/agent-v6/iss-radix-indigo-4x4.webp', name: 'Radix Indigo', alt: 'The same ISS tracker in the Radix indigo scale' },
+            { src: '/images/agent-v6/iss-radix-grass-4x4.webp', name: 'Radix Grass', alt: 'The same ISS tracker in the Radix grass scale' },
+            { src: '/images/agent-v6/iss-radix-amber-4x4.webp', name: 'Radix Amber', alt: 'The same ISS tracker in the Radix amber scale' },
           ]}
         />
       ),
