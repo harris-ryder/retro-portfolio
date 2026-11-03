@@ -65,7 +65,8 @@ export function ModulePath({ label, chat, modules, rules, copies, validator }: {
 
       <div className="turn-box">
         <Head name="App.tsx" />
-        <div className="turn-line">The widget, with every module typed out once more</div>
+        <div className="turn-line">The one file that runs the widget</div>
+        <div className="turn-line">Every module typed out once more</div>
         <div className="mp-files">
           {copies.map(c => <span key={c.name} className={`mp-file ${c.muted ? 'mp-rules' : ''}`} data-picked={c.muted ? undefined : true}>{c.name}</span>)}
         </div>

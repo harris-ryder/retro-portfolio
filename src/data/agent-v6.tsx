@@ -108,7 +108,7 @@ export const agentV6: Project = {
     {
       title: 'Code through the model',
       level: 2,
-      body: <p>The tested modules we wanted in every widget, such as location, audio and storage, reached it through the capability resolver. Once the Haiku model had picked a capability, its module was flattened into the system prompt, and the main Sonnet model retyped it into App.tsx. The audio module alone was 900 lines, or 8,400 tokens re-read on every step and then typed out once more. The validator checked the paste by grepping for a marker name.</p>,
+      body: <p>The tested modules we wanted in every widget, such as location, audio and storage, reached it through the capability resolver. Once the Haiku model had picked a capability, its module was flattened into the system prompt, and the main Sonnet model retyped it into App.tsx, the one file that runs the widget. The audio module alone was 900 lines, or 8,400 tokens re-read on every step and then typed out once more. The validator checked the paste by grepping for a marker name.</p>,
       media: (
         <ModulePath
           label="How tested modules reached a legacy widget. For a run tracker that beeps every kilometre, the capability resolver, a Haiku model, picks location.tsx and audio.tsx from a library of eleven module files. Both are pasted whole into the main Sonnet model's system prompt beside 7.5k tokens of rules and re-sent on every step. Sonnet retypes each into App.tsx, and the validator checks the copies only by grepping for a marker name."
