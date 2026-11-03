@@ -1136,10 +1136,6 @@ body.wf-cursor-on * {
     box-shadow: none;
     background: none;
 }
-.widget-grid figcaption {
-    margin-top: 8px;
-    color: var(--color-faint);
-}
 /* the recording fills its screen hole: no media margin inside the render */
 .article-figure--bare .media-wrapper {
     margin: 0;

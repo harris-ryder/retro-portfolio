@@ -251,15 +251,15 @@ export const agentV6: Project = {
       level: 2,
       body: <>
         <p>The agent&apos;s palettes are Radix colour scales. Each scale is twelve steps, each with a role, from backgrounds through hover and pressed surfaces, borders and solid fills to text. The agent asks for a step by role, not a hex value, so a widget is laid out the same in any hue.</p>
-        <p>They are built in OKLCH, so hue and saturation hold across the steps and every step&apos;s contrast against the others is known in advance.</p>
+        <p>Radix designs each scale so its two text steps stay readable on its own backgrounds, measured with APCA, a contrast method built on how people actually see text. Every scale also comes with a matching dark scale and a gray tinted towards its hue. So the agent can pick any hue, in light or dark mode, and the text stays legible and the grays sit with the accent, without checking a single colour.</p>
       </>,
       media: (
         <WidgetGrid
           widgets={[
-            { src: '/images/agent-v6/iss-nothing-4x4.webp', name: 'Nothing', alt: 'The ISS tracker widget in the Nothing theme: dark grey with a red marker' },
-            { src: '/images/agent-v6/iss-radix-indigo-4x4.webp', name: 'Radix Indigo', alt: 'The same ISS tracker in the Radix indigo scale' },
-            { src: '/images/agent-v6/iss-radix-grass-4x4.webp', name: 'Radix Grass', alt: 'The same ISS tracker in the Radix grass scale' },
-            { src: '/images/agent-v6/iss-radix-amber-4x4.webp', name: 'Radix Amber', alt: 'The same ISS tracker in the Radix amber scale' },
+            { src: '/images/agent-v6/iss-nothing-4x4.webp', alt: 'The ISS tracker widget in the Nothing theme: dark grey with a red marker' },
+            { src: '/images/agent-v6/iss-radix-indigo-4x4.webp', alt: 'The same ISS tracker in the Radix indigo scale' },
+            { src: '/images/agent-v6/iss-radix-grass-4x4.webp', alt: 'The same ISS tracker in the Radix grass scale' },
+            { src: '/images/agent-v6/iss-radix-amber-4x4.webp', alt: 'The same ISS tracker in the Radix amber scale' },
           ]}
         />
       ),
