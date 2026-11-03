@@ -6,7 +6,6 @@ import { ModulePath } from '@/components/agent-v6/ModulePath'
 import { Servers } from '@/components/agent-v6/Servers'
 import { Bars } from '@/components/agent-v6/Bars'
 import { Flow } from '@/components/agent-v6/Flow'
-import { Sweep } from '@/components/agent-v6/Sweep'
 import { Versions } from '@/components/agent-v6/Versions'
 import { Scores } from '@/components/agent-v6/Scores'
 import { Img } from '@/components/Img'
@@ -109,7 +108,7 @@ export const agentV6: Project = {
     {
       title: 'Code through the model',
       level: 2,
-      body: <p>The tested modules we wanted in every widget, such as location, audio and storage, reached it through the capability resolver. Once the Haiku model had picked a capability, its module was flattened into the system prompt, and the main Sonnet model retyped it into <code>App.tsx</code>. The audio module alone was 900 lines, or 8,400 tokens re-read on every step and then typed out once more. The validator checked the paste by grepping for a marker name.</p>,
+      body: <p>The tested modules we wanted in every widget, such as location, audio and storage, reached it through the capability resolver. Once the Haiku model had picked a capability, its module was flattened into the system prompt, and the main Sonnet model retyped it into App.tsx. The audio module alone was 900 lines, or 8,400 tokens re-read on every step and then typed out once more. The validator checked the paste by grepping for a marker name.</p>,
       media: (
         <ModulePath
           label="How tested modules reached a legacy widget. For a run tracker that beeps every kilometre, the capability resolver, a Haiku model, picks location.tsx and audio.tsx from a library of eleven module files. Both are pasted whole into the main Sonnet model's system prompt beside 7.5k tokens of rules and re-sent on every step. Sonnet retypes each into App.tsx, and the validator checks the copies only by grepping for a marker name."
@@ -138,37 +137,20 @@ export const agentV6: Project = {
       title: 'No compiler',
       level: 2,
       body: <>
-        <p>The agent never compiled anything. In place of a compiler it had a 1,901-line validator of 61 regular expressions, and a hand-kept Python copy of <code>package.json</code>. The real build ran after the turn, on a separate worker, once the run was already marked done. If it failed, the agent never heard.</p>
-        <p>Because the validator&apos;s verdict was unreliable, twelve guards had grown around it, and the loop chose its next move by searching tool output for <code>[ERROR]</code>.</p>
-      </>,
-      media: (
-        <Servers
-          label="A legacy turn ran on the agent worker, writing and regex-checking, replying with the files saved, then marking the run done and telling the phone. Only then did a separate build worker compile the widget, and a failed build never came back to the agent."
-          servers={[
-            { name: 'Agent worker', line: 'The turn', steps: [['Write', 'Regex check'], ['Reply', 'Files saved'], ['Run done', 'Phone told']] },
-            { name: 'Build worker', line: 'After the turn', steps: [['Compile', 'Pass or fail']] },
-          ]}
-          back="← No feedback. A failed build never reaches the agent"
-        />
-      ),
-      bare: true,
-    },
-    {
-      title: 'Happy on a crash',
-      level: 2,
-      body: <>
+        <p>The agent never compiled anything. In place of a compiler it had a 1,901-line validator of 61 regular expressions, and a hand-kept Python copy of package.json. The real build ran after the turn, on a separate worker, once the run was already marked done. If it failed, the agent never heard.</p>
+        <p>The validator ran on every write, but all it could do was print lines marked [ERROR]. The loop searched the tool output for that word, ordered the model to fix the errors, and stopped the build after three misses in a row. The layout checks had a copy of the same machinery, and more guards caught repeated calls and capped steps and output.</p>
         <p>Every file write went straight to the database, so a turn that died on step eight had already saved steps one to seven. That left a half-made version, a build of it, and a version pill in the chat.</p>
         <p>And a run reported success even when the widget crashed on the phone. In a sweep of 193 versions on production, 22 never rendered, usually from code calling a helper it had never declared. The regexes could not see it; the compiler was never asked.</p>
       </>,
       media: (
-        <Sweep
-          name="193 versions on production"
-          tag="22 never rendered"
-          line="Every one recorded as succeeded"
-          total={193}
-          stuck={[3, 7, 15, 22, 31, 38, 44, 57, 63, 69, 78, 86, 95, 101, 112, 120, 133, 141, 150, 162]}
-          blank={[47, 171]}
-          label="193 widget versions from a production sweep; 22 never rendered, 20 stuck on a loading spinner and 2 drew nothing, all recorded as succeeded"
+        <Servers
+          label="A legacy turn ran on the agent worker, writing and regex-checking, replying with the files saved, then marking the run done and telling the phone. Only then did a separate build worker compile the widget and tell the phone whether it passed, so the phone could hear the widget was ready and that its build failed."
+          servers={[
+            { name: 'Agent worker', line: 'The turn', steps: [['Write', 'Regex check'], ['Reply', 'Files saved'], ['Run done', 'Phone told']] },
+            { name: 'Build worker', line: 'After the turn', steps: [['Compile', 'Pass or fail']] },
+          ]}
+          told={['Agent: done', 'Build: pass or fail']}
+          phone={['Widget ready', 'Build failed']}
         />
       ),
       bare: true,
@@ -210,7 +192,7 @@ export const agentV6: Project = {
       level: 2,
       body: <>
         <p>The loop is 126 lines. It calls the model, runs its tools, appends the results and repeats. TypeScript runs after every write and its errors go back to the model. When the model stops, TypeScript and Metro must both pass before the turn can end. Three red builds end it with a plain apology.</p>
-        <p>All edits happen on a temp copy; only a green turn is saved, so a failed turn leaves no half-made version. A <code>declare</code> tool writes the tested modules as read-only files and returns their imports and type signatures, so nothing is retyped and a wrong import is a type error.</p>
+        <p>All edits happen on a temp copy; only a green turn is saved, so a failed turn leaves no half-made version. A declare tool writes the tested modules as read-only files and returns their imports and type signatures, so nothing is retyped and a wrong import is a type error.</p>
       </>,
       media: (
         <Turn
@@ -262,7 +244,7 @@ export const agentV6: Project = {
     {
       title: 'Faster checks',
       level: 2,
-      body: <p>The first version was twice as slow as the legacy agent. Timing each stage showed the model was not the slow part. Every write ran a cold <code>tsc</code> on a worker with half a CPU, and the finish ran it again plus Metro. TypeScript 7&apos;s native compiler, <code>tsgo</code>, became the loop&apos;s only check, with Metro run once on the build worker. The median turn went from 161 to 49 seconds.</p>,
+      body: <p>The first version was twice as slow as the legacy agent. Timing each stage showed the model was not the slow part. Every write ran a cold tsc on a worker with half a CPU, and the finish ran it again plus Metro. TypeScript 7&apos;s native compiler, tsgo, became the loop&apos;s only check, with Metro run once on the build worker. The median turn went from 161 to 49 seconds.</p>,
       media: (
         <Flow
           rows={[

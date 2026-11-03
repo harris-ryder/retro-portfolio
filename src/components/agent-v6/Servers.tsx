@@ -1,10 +1,13 @@
 import React from 'react'
 
 /** Work split across servers, left to right: each server a box holding its
- *  steps in order, a hairline from one server to the next, and under them a
- *  dashed return line for the feedback that never comes back. Drawn with
- *  Turn's frame, type and hairlines (see .turn in globals.css); on a narrow
- *  column the servers stack and their steps wrap. */
+ *  steps in order, a hairline from one server to the next, and under them the
+ *  phone, which hears from both. An elbow runs from the first server's left
+ *  edge and another from the last server's right edge into the phone, each
+ *  labelled with what that server tells it, and the phone shows both messages,
+ *  so two verdicts that can disagree sit side by side. Drawn with Turn's
+ *  frame, type and hairlines (see .turn in globals.css); on a narrow column
+ *  the servers stack and their steps wrap. */
 
 export interface Server {
   name: string
@@ -13,7 +16,14 @@ export interface Server {
   steps: [string, string][]
 }
 
-export function Servers({ servers, back, label }: { servers: Server[]; back: string; label: string }) {
+export function Servers({ servers, told, phone, label }: {
+  servers: Server[]
+  /** what the first and the last server tell the phone */
+  told: [string, string]
+  /** the messages on the phone */
+  phone: string[]
+  label: string
+}) {
   return (
     <div className="turn" role="img" aria-label={label}>
       <div className="sv-row">
@@ -38,7 +48,14 @@ export function Servers({ servers, back, label }: { servers: Server[]; back: str
           </React.Fragment>
         ))}
       </div>
-      <div className="sv-back"><span>{back}</span></div>
+      <div className="sv-fan">
+        <div className="sv-elbow sv-elbow-left"><span>{told[0]}</span></div>
+        <div className="sv-phone">
+          <div className="turn-line">Phone</div>
+          {phone.map(message => <div key={message} className="mp-file sv-message" data-picked>{message}</div>)}
+        </div>
+        <div className="sv-elbow sv-elbow-right"><span>{told[1]}</span></div>
+      </div>
     </div>
   )
 }

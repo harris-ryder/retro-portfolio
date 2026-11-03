@@ -1071,10 +1071,6 @@ body.wf-cursor-on * {
 .article-body > * + * {
     margin-top: 1.6em;
 }
-.article-body code {
-    font-family: ui-monospace, 'SF Mono', 'Menlo', 'Cascadia Code', 'Roboto Mono', monospace;
-    font-size: 0.92em;
-}
 .article-figure {
     margin: 1.6em 0 0;
 }
@@ -1362,23 +1358,73 @@ body.wf-cursor-on * {
     height: 1px;
     background: var(--color-muted);
 }
-/* the feedback that never comes back: a dashed return under the servers,
-   the label between two dashed lengths so it can wrap */
-.sv-back {
+/* the phone under the servers, fed by an elbow from each side: down from
+   the first server's text edge and the last server's far edge, then in to
+   the phone's middle, each labelled with what that server says */
+.sv-fan {
     display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-top: 24px;
-    text-align: center;
+    align-items: stretch;
+}
+.sv-elbow {
+    position: relative;
+    flex: 1 1 0;
+    min-width: 0;
     font-size: 10px;
     line-height: 16px;
     color: var(--color-muted);
 }
-.sv-back::before,
-.sv-back::after {
+.sv-elbow::before {
     content: '';
-    flex: 1 0 16px;
-    border-top: 1px dashed var(--color-muted);
+    position: absolute;
+    top: 0;
+    height: calc(32px + (100% - 32px) / 2);
+    border-bottom: 1px solid var(--color-muted);
+}
+.sv-elbow-left::before {
+    left: 16px;
+    right: 0;
+    border-left: 1px solid var(--color-muted);
+}
+.sv-elbow-right::before {
+    left: 0;
+    right: 16px;
+    border-right: 1px solid var(--color-muted);
+}
+.sv-elbow span {
+    position: absolute;
+    top: 12px;
+}
+.sv-elbow-left span {
+    left: 28px;
+    right: 8px;
+}
+.sv-elbow-right span {
+    left: 8px;
+    right: 28px;
+    text-align: right;
+}
+/* a phone, portrait, with a speaker slot over the two messages it gets */
+.sv-phone {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 128px;
+    margin-top: 32px;
+    padding: 12px 12px 32px;
+    border: 1px solid var(--color-muted);
+    border-radius: 16px;
+    text-align: center;
+}
+.sv-phone::before {
+    content: '';
+    align-self: center;
+    width: 24px;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--color-line);
+}
+.sv-message {
+    text-transform: uppercase;
 }
 @container (max-width: 440px) {
     .sv-row,
@@ -1398,6 +1444,17 @@ body.wf-cursor-on * {
     }
     .sv-step-link {
         height: 12px;
+    }
+    .sv-phone {
+        width: 112px;
+    }
+    .sv-elbow-left span {
+        left: 24px;
+        right: 4px;
+    }
+    .sv-elbow-right span {
+        left: 4px;
+        right: 24px;
     }
 }
 /* Turn's chips under a hatched header: a line under them */
@@ -1488,8 +1545,6 @@ body.wf-cursor-on * {
     background: none;
     border-top: 1px dashed var(--color-muted);
 }
-/* Sweep (agent-v6/Sweep): a square per widget version */
-.sw-keys,
 .vs-keys {
     display: flex;
     flex-wrap: wrap;
@@ -1499,29 +1554,11 @@ body.wf-cursor-on * {
     line-height: 16px;
     color: var(--color-muted);
 }
-.sw-keys span,
 .vs-keys span {
     display: flex;
     align-items: center;
     gap: 8px;
 }
-.sw-keys .sw-cell {
-    width: 8px;
-    height: 8px;
-}
-.sw-grid {
-    display: grid;
-    grid-template-columns: repeat(24, 1fr);
-    gap: 4px;
-    margin-top: 16px;
-}
-.sw-cell {
-    display: block;
-    aspect-ratio: 1;
-}
-.sw-ok { background: var(--color-line); }
-.sw-stuck { background: var(--color-body); }
-.sw-blank { box-shadow: inset 0 0 0 1px var(--color-body); }
 /* Versions (agent-v6/Versions): a row of version chips per widget */
 .vs-keys .mp-file {
     padding: 0 4px;
