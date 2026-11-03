@@ -140,7 +140,7 @@ export const agentV6: Project = {
         <p>The agent never compiled any of the code it wrote. In place of a compiler it had a 1,901-line validator of 61 regular expressions, and a hand-kept Python copy of package.json. The real build ran after the turn, on a separate worker, once the run was already marked done. If it failed, the agent never heard.</p>
         <p>The validator ran on every write, but all it could do was print lines marked [ERROR]. The loop searched the tool output for that word, ordered the model to fix the errors, and stopped the build after three misses in a row. The layout checks had a copy of the same machinery, and more guards caught repeated calls and capped steps and output.</p>
         <p>Every file write went straight to the database, so a turn that died on step eight had already saved steps one to seven. That left a half-made version, and the agent in the chat stuck on &ldquo;thinking&rdquo;, waiting on a reply that never came.</p>
-        <p>And a run reported success even when the widget crashed on the phone. In a sweep of 193 versions on production, 22 never rendered, usually from code calling a helper it had never declared. The regexes could not see it; the compiler was never asked.</p>
+        <p>And a run reported success even when the widget crashed on the phone. In a benchmark of 200 widgets, 11% never rendered. The most common cause was a helper module the agent made up, because the library had nothing for the job and nothing stopped it importing a module that did not exist. The regexes never checked that an import pointed at a real module, and the agent never compiled the code to find out.</p>
       </>,
       media: (
         <Servers
