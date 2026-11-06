@@ -101,6 +101,7 @@ export const agentV6: Project = {
             { name: 'App link', tag: 'Haiku', lines: ['Picks the app a tap opens'] },
             { name: 'Search', tag: 'Haiku', lines: ['Finds a public API'] },
           ]}
+          run={[0, 2, 1, 2, 3, 0, 2, 4, 5, 0, 2]}
         />
       ),
       bare: true,
@@ -127,7 +128,7 @@ export const agentV6: Project = {
             { name: 'daily_tracker.tsx' },
           ]}
           rules="rules, 7.5k tokens"
-          copies={[{ name: 'location, retyped' }, { name: 'audio, retyped' }, { name: 'the rest of the code', muted: true }]}
+          copies={[{ name: 'location, retyped', from: 'location.tsx' }, { name: 'audio, retyped', from: 'audio.tsx' }, { name: 'the rest of the code', muted: true }]}
           validator={['Greps for each module’s marker name', 'A rename fails, a rewrite passes']}
         />
       ),
@@ -179,6 +180,7 @@ export const agentV6: Project = {
             { name: 'Finish gate', lines: ['tsc and Metro must pass', 'Three red builds end the turn'] },
             { name: 'Save', lines: ['The next version and spec, only on green'] },
           ]}
+          run={[0, 2, 3, 2, 1, 3, 2]}
           label="One turn of the new agent: stage the files, build the prompt, run the loop with tsc after every write, pass the finish gate, save once on green"
         />
       ),
@@ -225,9 +227,9 @@ export const agentV6: Project = {
               lines: ['Each cold tsc about 7.5 s on a half-CPU worker', 'Metro at the gate, then again for delivery'],
               workers: ['Agent worker', 'Build worker'],
               steps: [
-                { name: 'Write', tone: 'muted' }, { name: 'tsc, cold' },
-                { name: 'Write', tone: 'muted' }, { name: 'tsc, cold' },
-                { name: 'tsc' }, { name: 'Metro' }, { name: 'Metro', away: true },
+                { name: 'Write', tone: 'muted', beat: 0.5 }, { name: 'tsc, cold', beat: 2 },
+                { name: 'Write', tone: 'muted', beat: 0.5 }, { name: 'tsc, cold', beat: 2 },
+                { name: 'tsc', beat: 1.5 }, { name: 'Metro', beat: 1.5 }, { name: 'Metro', away: true, beat: 1.5 },
               ],
             },
             {
@@ -235,9 +237,9 @@ export const agentV6: Project = {
               lines: ['tsgo is the only check in the loop', 'Metro runs once, on the build worker, and that bundle ships'],
               workers: ['Agent worker', 'Build worker'],
               steps: [
-                { name: 'Write', tone: 'muted' }, { name: 'tsgo' },
-                { name: 'Write', tone: 'muted' }, { name: 'tsgo' },
-                { name: 'tsgo' }, { name: 'Metro, once', away: true },
+                { name: 'Write', tone: 'muted', beat: 0.5 }, { name: 'tsgo', beat: 0.5 },
+                { name: 'Write', tone: 'muted', beat: 0.5 }, { name: 'tsgo', beat: 0.5 },
+                { name: 'tsgo', beat: 0.5 }, { name: 'Metro, once', away: true, beat: 1.5 },
               ],
             },
           ]}
@@ -336,11 +338,11 @@ export const agentV6: Project = {
             name: 'The phone bench', tag: '90 min per 100',
             lines: ['100 prompts or ten-turn chains, four in flight', 'The report is a page of frames, with time, tokens and cost under each'],
             steps: [
-              { name: 'Prompts', what: '100 per run' },
-              { name: 'BenchService', what: 'Debug app' },
-              { name: 'Run', what: 'Real API' },
-              { name: 'Build', what: 'Metro' },
-              { name: 'Render', what: 'First frame' },
+              { name: 'Prompts', what: '100 per run', beat: 0.75 },
+              { name: 'BenchService', what: 'Debug app', beat: 0.75 },
+              { name: 'Run', what: 'Real API', beat: 2 },
+              { name: 'Build', what: 'Metro', beat: 1.5 },
+              { name: 'Render', what: 'First frame', beat: 0.75 },
             ],
           }]}
           label="The phone bench: a debug service posts prompts through the real product path and saves each widget's first frame"
@@ -416,21 +418,21 @@ export const agentV6: Project = {
             {
               name: 'From scratch', tag: 'About 49 s',
               steps: [
-                { name: 'Prompt', tone: 'muted' },
-                { name: 'Agent', what: 'About 20 s' },
-                { name: 'Compile', what: 'Metro, 5-15 s' },
-                { name: 'Phone', what: 'Install' },
+                { name: 'Prompt', tone: 'muted', beat: 0.5 },
+                { name: 'Agent', what: 'About 20 s', beat: 3.5 },
+                { name: 'Compile', what: 'Metro, 5-15 s', beat: 1.75 },
+                { name: 'Phone', what: 'Install', beat: 1 },
               ],
             },
             {
               name: 'From the library', tag: '21-27 s',
               lines: ['For new data or a new feature, the agent edits the template instead'],
               steps: [
-                { name: 'Prompt', tone: 'muted' },
-                { name: 'Jev', what: '0.4 s' },
-                { name: 'Settings', what: 'About 3 s' },
-                { name: 'Bundle', what: 'Pre-built' },
-                { name: 'Phone', what: 'Install' },
+                { name: 'Prompt', tone: 'muted', beat: 0.5 },
+                { name: 'Jev', what: '0.4 s', beat: 0.25 },
+                { name: 'Settings', what: 'About 3 s', beat: 0.75 },
+                { name: 'Bundle', what: 'Pre-built', beat: 0.25 },
+                { name: 'Phone', what: 'Install', beat: 1 },
               ],
             },
           ]}

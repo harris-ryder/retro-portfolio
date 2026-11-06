@@ -1,4 +1,5 @@
 import React from 'react'
+import { Live } from './Live'
 
 /** Work split across servers, left to right: each server a box holding its
  *  steps in order, an arrow from one server to the next, and under them the
@@ -7,7 +8,9 @@ import React from 'react'
  *  labelled on its last run with what that server says, so two verdicts that
  *  disagree meet at the phone, which shows the widget broken. Drawn with
  *  Turn's frame, type and hairlines (see .turn in globals.css); on a narrow
- *  column the servers stack and their steps wrap. */
+ *  column the servers stack and their steps wrap. Played by Live: the agent's
+ *  word reaches the phone first and the frame appears, then the build's, and
+ *  the cross is drawn through it. */
 
 // an arrowhead in the line's own grey and weight, its tip on the line's centre
 export function Head({ className }: { className: string }) {
@@ -32,7 +35,7 @@ export function Servers({ servers, told, label }: {
   label: string
 }) {
   return (
-    <div className="turn" role="img" aria-label={label}>
+    <Live kind="servers" className="turn" label={label}>
       <div className="sv-row">
         {servers.map((server, i) => (
           <React.Fragment key={server.name}>
@@ -67,6 +70,6 @@ export function Servers({ servers, told, label }: {
         </div>
         <div className="sv-elbow sv-elbow-right"><span>{told[1]}</span><Head className="sv-head-in sv-head-back" /></div>
       </div>
-    </div>
+    </Live>
   )
 }

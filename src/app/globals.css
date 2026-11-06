@@ -1224,6 +1224,7 @@ body.wf-cursor-on * {
 /* ---- Turn: one agent turn as boxes and hairlines (agent-v6/Turn) ----
    The overview bar's frame, type and greys; every gap a multiple of 4px. */
 .turn {
+    position: relative;
     padding: 40px 24px;
     border: 1px solid var(--color-faint);
     letter-spacing: 0.06em;
@@ -1305,6 +1306,36 @@ body.wf-cursor-on * {
 }
 @container (max-width: 360px) {
     .turn-tools { grid-template-columns: 1fr; }
+}
+/* Live (agent-v6/Live): the layer the play is drawn in, over the frame's
+   padding box: ink along the hairlines in body grey, and copies of chips in
+   flight, inverted */
+.live-layer {
+    position: absolute;
+    inset: 0;
+    overflow: visible;
+    pointer-events: none;
+}
+.live-layer svg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    overflow: visible;
+}
+.live-ink {
+    fill: none;
+    stroke: var(--color-body);
+    stroke-width: 1;
+}
+/* above the chip's own rules, picked or not */
+.turn .live-layer .live-ghost {
+    position: absolute;
+    box-sizing: border-box;
+    margin: 0;
+    color: var(--color-page);
+    border-color: var(--color-body);
+    background: var(--color-body);
+    will-change: transform;
 }
 /* ModulePath (agent-v6/ModulePath): files as small outlined rectangles,
    kept in their own case. Dark when picked or retyped, faint when not, muted

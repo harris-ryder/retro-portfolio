@@ -1,4 +1,5 @@
 import React from 'react'
+import { Live } from './Live'
 import { Head } from './Servers'
 
 /** Pipelines, one box each, read left to right: the box's name and lines, then
@@ -10,7 +11,8 @@ import { Head } from './Servers'
  *  arrow that drops from that last step and turns right. On a narrow column
  *  the chips wrap, each carrying its link with it, and the lanes become two
  *  wrapped runs under their names. Drawn with Turn's frame, type and
- *  hairlines (see .turn in globals.css). */
+ *  hairlines (see .turn in globals.css). Played by Live: every row runs at
+ *  once, each step for its `beat`, so two rows race. */
 
 export interface FlowStep {
   name: string
@@ -20,6 +22,8 @@ export interface FlowStep {
   cut?: boolean
   /** the step runs on the row's second worker, after the rest */
   away?: boolean
+  /** how long the step takes when played, in beats of 0.8 s (1 if unset) */
+  beat?: number
 }
 
 export interface FlowRow {
@@ -34,7 +38,7 @@ export interface FlowRow {
 function Chip({ step }: { step: FlowStep }) {
   const tone = step.tone ?? 'dark'
   return (
-    <div className={`mp-file fl-step ${tone === 'muted' ? 'mp-rules' : ''}`} data-picked={tone === 'dark' || undefined}>
+    <div className={`mp-file fl-step ${tone === 'muted' ? 'mp-rules' : ''}`} data-picked={tone === 'dark' || undefined} data-beat={step.beat}>
       <div>{step.name}</div>
       {step.what && <div className="fl-what">{step.what}</div>}
     </div>
@@ -68,7 +72,7 @@ function Lanes({ here, away, workers }: { here: FlowStep[]; away: FlowStep; work
 
 export function Flow({ rows, label }: { rows: FlowRow[]; label: string }) {
   return (
-    <div className="turn" role="img" aria-label={label}>
+    <Live kind="flow" className="turn" label={label}>
       {rows.map(row => {
         const here = row.steps.filter(step => !step.away)
         const away = row.steps.find(step => step.away)
@@ -92,6 +96,6 @@ export function Flow({ rows, label }: { rows: FlowRow[]; label: string }) {
           </div>
         )
       })}
-    </div>
+    </Live>
   )
 }
