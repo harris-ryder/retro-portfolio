@@ -245,7 +245,10 @@ export function Frame({ project, list }: { project: Project | null; list?: List 
             )}
       </ol>
 
-      {project?.extras}
+      {/* keyed like a section's media: on a fresh load the extras are
+          still a lazy reference from the server, and React's key check
+          misreads one beside the columns as an unkeyed list */}
+      {project?.extras && <Fragment key="extras">{project.extras}</Fragment>}
     </main>
   )
 }
