@@ -2,6 +2,7 @@
 
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import Link from 'next/link'
+import { ArrowLeftIcon } from '@radix-ui/react-icons'
 import { useSelectedLayoutSegment } from 'next/navigation'
 import { ProjectList } from '@/components/ProjectList'
 import type { Project, Section } from '@/data/projects'
@@ -178,16 +179,15 @@ export function Frame({ project, list }: { project: Project | null; list?: List 
         <div key={project?.slug ?? 'list'} className="frame-side-top flex flex-col gap-[1.6em]">
           {project ? (
             <>
-              {/* a back arrow in place of a breadcrumb */}
+              {/* a back arrow in place of a breadcrumb, Radix's like the playback bar's icons */}
               <p>
                 <Link
                   href="/work"
                   aria-label="Back to Work"
-                  className="-ml-[3px] inline-flex text-muted no-underline transition-colors hover:text-body"
+                  className="-ml-[3px] inline-flex no-underline transition-colors hover:text-muted"
                 >
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                    <path d="M19 12H5M11 6l-6 6 6 6" />
-                  </svg>
+                  {/* at Radix's own 15px, the ink of the body, so it sits with the playback bar's play glyph */}
+                  <ArrowLeftIcon aria-hidden="true" />
                 </Link>
               </p>
               <dl className="frame-meta">
