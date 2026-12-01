@@ -402,7 +402,10 @@ body.wf-cursor-on * {
    normal (heavier) rendering, even inside a gray container that would
    otherwise thin it via inheritance. */
 .text-muted,
-.media-loading {
+.media-loading,
+.media-cell > figcaption,
+.media-caption,
+.article-figure figcaption {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
 }
