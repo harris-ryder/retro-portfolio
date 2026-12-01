@@ -20,9 +20,9 @@ export const essentialAppsMobile: Project = {
   sections: [
     {
       title: 'Overview',
-      // the widgets the agent built, scrolling in columns on a transparent
+      // the widgets the agent built, light and dark in all four sizes, scrolling in lanes on a transparent
       // background, 1080p
-      media: <Video src="/videos/essential-apps-mobile/widgets.webm" safariSrc="/videos/essential-apps-mobile/widgets.mov" width={1710} height={1080} />,
+      media: <Video src="/videos/essential-apps-mobile/widgets-mixed.webm" safariSrc="/videos/essential-apps-mobile/widgets-mixed.mov" width={1708} height={1080} />,
       body: <>
         <p>You describe a widget in a chat, an agent writes it, and it lands on your home screen. Essential Apps began on the web. This is the Android app that followed, with 3,000 monthly active users.</p>
         <p>I was the design engineer in a team of one product manager and seven engineers. I carried the web designs over to the phone and led the frontend in Kotlin and Jetpack Compose.</p>
