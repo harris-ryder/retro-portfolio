@@ -441,8 +441,9 @@ body.wf-cursor-on * {
     margin: 0;
 }
 .media-cell > figcaption {
-    margin-top: 8px;
+    margin-bottom: 8px;
     color: var(--color-muted);
+    text-align: center;
 }
 
 /* Reserves the correct aspect-ratio space before media loads */
@@ -1101,8 +1102,9 @@ body.wf-cursor-on * {
     overflow: hidden;
 }
 .article-card .media-cell figcaption {
-    margin-top: 8px;
+    margin-bottom: 8px;
     color: var(--color-faint);
+    text-align: center;
 }
 /* a figure with no card: device renders sit straight on the page, side by side */
 .article-figure--bare .media-row {
@@ -1116,8 +1118,9 @@ body.wf-cursor-on * {
     margin: 0;
 }
 .article-figure--bare .media-cell figcaption {
-    margin-top: 8px;
+    margin-bottom: 8px;
     color: var(--color-faint);
+    text-align: center;
 }
 /* WidgetGrid (agent-v6/WidgetGrid): widget renders in two columns, straight
    on the page: no frame, border, shadow or fill around the widget's shape */
@@ -1140,16 +1143,17 @@ body.wf-cursor-on * {
 .article-figure--bare .media-wrapper {
     margin: 0;
 }
-/* a row that plays together: one bar under the row, then the captions in a row of their own */
+/* a row that plays together: the captions in a row of their own, then the row with its one bar under it */
 .article-figure--bare .media-captions {
     display: flex;
     gap: 24px;
-    margin-top: 8px;
+    margin-bottom: 8px;
 }
 .article-figure--bare .media-caption {
     flex: 1 1 0;
     min-width: 0;
     color: var(--color-faint);
+    text-align: center;
 }
 /* the chapter list down the left, all of it, centred vertically, on wide screens */
 .article-chapters {

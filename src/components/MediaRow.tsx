@@ -9,7 +9,7 @@ type Props = {
   // a label per child, e.g. ['Before', 'After']: the children are then
   // shown one at a time in one slot, flipping between them (see Flip)
   labels?: string[]
-  // a caption per child, shown under it, with the pair kept side by side
+  // a caption per child, shown above it, with the pair kept side by side
   captions?: string[]
   // narrow screens: stack the pair instead of squeezing it side by side
   stack?: boolean
@@ -32,24 +32,24 @@ export function MediaRow({ children, labels, captions, stack, together }: Props)
     const ar = box.width && box.height ? box.width / box.height : undefined
     return (
       <figure className="media-cell" style={ar ? ({ '--ar': ar } as React.CSSProperties) : undefined}>
-        {child}
         {!together && captions?.[i] && <figcaption>{captions[i]}</figcaption>}
+        {child}
       </figure>
     )
   })
   const rowClass = `media-row${stack ? ' media-row--stack' : ''}`
   // together: the one bar sits under the whole row, so the captions
-  // follow it in a row of their own
+  // lead it in a row of their own
   if (together) return (
     <div className="media-together">
-      <VideoTogether>
-        <div className={rowClass}>{cells}</div>
-      </VideoTogether>
       {captions && (
         <div className="media-captions">
           {captions.map((c, i) => <div key={i} className="media-caption">{c}</div>)}
         </div>
       )}
+      <VideoTogether>
+        <div className={rowClass}>{cells}</div>
+      </VideoTogether>
     </div>
   )
   return (
