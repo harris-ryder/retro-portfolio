@@ -6,9 +6,9 @@
        below, so a class like text-neutral-400 produces nothing; use these. */
     --color-*: initial;
     --color-body: #323232;   /* running text */
-    --color-muted: #838383;  /* Radix gray-10; labels, captions, breadcrumbs, index numbers, article titles */
+    --color-muted: #838383;  /* Radix gray-10; labels, captions, index numbers, article titles */
     --color-faint: #b4b4b4;  /* chapter list, every container's border */
-    --color-line: #e3e3e3;   /* the video bar's rail */
+    --color-line: #e3e3e3;   /* hairlines */
     --color-fill: #efefef;   /* the one grey fill (diagram tags, phone pill) */
     --color-page: #ffffff;
     --color-link: #0000ee;
@@ -71,7 +71,9 @@
    piece of media sits against its right edge, as far in from the
    window's right as the side column is from its left. ---- */
 .frame-article {
-    --frame-media-h: 80dvh;
+    /* no taller than the window allows, nor than a real phone: a Nothing
+       phone is 160mm, and 600px at 96 to the inch is just short of it */
+    --frame-media-h: min(80dvh, 600px);
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 48px;
@@ -99,8 +101,16 @@
     .frame-item > .frame-text {
         align-self: flex-start;
     }
+    /* the opening media, which is also what the Work list shows on hover
+       (one element in one place, so it can't change size between them):
+       twice the measure, or as large as fits beside the side column and
+       in the window with the same 46px under it as over it */
+    .frame-lead {
+        --frame-media-h: calc(100dvh - 92px);
+        width: min(100%, 1532px);
+    }
     /* the side column fills the window's height and stays put, the list
-       (or the back arrow and details) at its top, the current text at
+       (or the breadcrumb and details) at its top, the current text at
        its bottom */
     .frame-side {
         position: sticky;
@@ -157,15 +167,6 @@
 .frame-item {
     scroll-margin-top: 46px;
 }
-/* the bar under a video waits for the article to open, keeping its space
-   so nothing moves when the hover asset becomes the article's first item */
-.frame-item .pb {
-    transition: opacity 0.25s;
-}
-.frame-peek .pb {
-    opacity: 0;
-    pointer-events: none;
-}
 .frame-item-body {
     margin-top: 1.6em;
 }
@@ -197,12 +198,16 @@
     outline-color: transparent;
     background-color: transparent;
 }
-.frame-article .video-block {
-    width: min(100%, calc(var(--frame-media-h) * var(--ar, 1.5)));
+/* a phone recording asks for a size of its own (Video's displayHeight),
+   and gives way to the same height */
+.frame-article .media-wrapper,
+.frame-article .phone-frame {
+    max-width: calc(var(--frame-media-h) * var(--ar, 1.5));
 }
-.frame-article .video-block > .media-wrapper,
-.frame-article .flip-asset > .media-wrapper,
-.frame-article .flip-asset > .video-block {
+.frame-article .phone-frame-screen > .media-wrapper {
+    max-width: none;
+}
+.frame-article .flip-asset > .media-wrapper {
     width: 100%;
 }
 .frame-article .flip-asset {
@@ -220,11 +225,18 @@
     margin: 0;
     align-items: flex-start;
 }
+@media (min-width: 1024px) {
+    .frame-article .media-row {
+        justify-content: flex-end;
+    }
+}
 .frame-article .media-cell {
     flex: var(--ar, 1) 1 0;
+    max-width: calc(var(--frame-media-h) * var(--ar, 1));
 }
 .frame-article .wf-demo {
-    width: 100%;
+    /* its height is the demo's own shape plus 48px of padding (32px across) */
+    width: min(100%, calc((var(--frame-media-h) - 48px) * var(--ar, 1.15) + 32px));
     margin: 0;
     border: none;
     border-radius: 0;
@@ -504,6 +516,97 @@ body.wf-cursor-on * {
     border-radius: 0;
     -webkit-user-drag: none;
 }
+/* a video's controls (see VideoControls): one button over the whole of it,
+   unseen until it is pointed at, when a pale blurred layer comes over the
+   clip so the dark icon and bar show on any of them */
+.video-controls {
+    --bar: 120px;
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: none;
+    background: color-mix(in srgb, var(--color-page) 60%, transparent);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.25s;
+}
+.video-controls:focus-visible {
+    opacity: 1;
+    outline: 2px solid var(--color-link);
+    outline-offset: -2px;
+}
+@media (hover: hover) {
+    .video-controls:hover {
+        opacity: 1;
+    }
+}
+/* no pointer to hover: a tap shows them for a moment */
+@media (hover: none) {
+    .video-controls[data-tapped='true'] {
+        opacity: 1;
+    }
+}
+.video-controls-icons {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+}
+.video-controls .video-controls-icon {
+    grid-area: 1 / 1;
+    width: auto;
+    height: auto;
+    max-width: none;
+    visibility: hidden;
+}
+.video-controls .video-controls-icon[data-on='true'] {
+    visibility: visible;
+}
+/* what has played, in the icons' own ink, and what is left, with a gap
+   between them that closes up at either end */
+.video-controls-bar {
+    --played: 0;
+    --half-gap: 2px;
+    position: relative;
+    width: var(--bar);
+    height: 1.5px;
+}
+.video-controls-bar::before,
+.video-controls-bar::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+}
+.video-controls-bar::before {
+    left: 0;
+    width: max(0px, var(--played) * 100% - min(var(--half-gap), (1 - var(--played)) * 100%));
+    background: #1c1c1c;
+}
+.video-controls-bar::after {
+    right: 0;
+    width: max(0px, (1 - var(--played)) * 100% - min(var(--half-gap), var(--played) * 100%));
+    /* see-through, so it shows over any clip */
+    background: rgb(28 28 28 / 0.25);
+}
+/* a phone's screen is a small video */
+.phone-frame-screen .video-controls {
+    --bar: 88px;
+}
+/* the Work list's hover is only a look, with nothing in it to press */
+.frame-peek .video-controls {
+    opacity: 0;
+    visibility: hidden;
+}
 .media-wrapper > iframe {
     position: absolute;
     inset: 0;
@@ -533,7 +636,7 @@ body.wf-cursor-on * {
            the gaps (26 + 24 + 24 + 3 * 24 + 24). Being fixed, the text has
            no say in the media's size, and being that tall, the visible
            lines never run over it. The budget also keeps room for a
-           caption or scrub bar under the media. */
+           caption under the media. */
         --band-margin: 170px;
         --section-media-h: min(800px, max(240px, calc(100dvh - 2 * var(--band-margin) - 48px)));
     }
@@ -542,16 +645,11 @@ body.wf-cursor-on * {
     .sectioned-article .media-wide {
         --media-max: max(629px, 100vw - 500px);
     }
-    /* the media itself sits on the centre line: a scrub bar under it
-       (48px with its gap) hangs below, so the stage shifts down by half.
-       While the text is revealed the media moves down by as much
+    /* the media itself sits on the centre line. While the text is revealed the media moves down by as much
        (--reveal), in step with it. */
     .sectioned-article .section-stage {
-        translate: 0 calc(-50% + var(--bar-shift, 0px) + var(--reveal, 0px));
+        translate: 0 calc(-50% + var(--reveal, 0px));
         transition: translate 0.4s cubic-bezier(0.32, 0.72, 0, 1);
-    }
-    .sectioned-article .section-stage:has(.video-block) {
-        --bar-shift: 24px;
     }
     /* the text is cut off on a line boundary within --text-lines lines
        (--cut, measured; the plain line count until then). A second copy
@@ -651,15 +749,10 @@ body.wf-cursor-on * {
         width: 100%;
         margin-inline: auto;
     }
-    /* centred on the page, a stacked pair shares the height budget; a
-       video's cell also gives up its scrub bar's 48px, since two bars
-       won't both fit in the caption allowance */
+    /* centred on the page, a stacked pair shares the height budget */
     @media (min-width: 1024px) {
         .sectioned-article .media-row--stack > .media-cell {
             max-width: calc(var(--section-media-h) / 2 * var(--ar, 1));
-        }
-        .sectioned-article .media-row--stack > .media-cell:has(.video-block) {
-            max-width: calc((var(--section-media-h) / 2 - 48px) * var(--ar, 1));
         }
     }
 }
@@ -754,8 +847,7 @@ body.wf-cursor-on * {
 .sectioned-article .media-grid .media-cell {
     max-width: none;
 }
-.sectioned-article .media-grid .media-wrapper,
-.sectioned-article .media-grid .video-block {
+.sectioned-article .media-grid .media-wrapper {
     width: 100%;
 }
 /* narrow screens: the rows dissolve into one two-column grid, rather
@@ -771,91 +863,10 @@ body.wf-cursor-on * {
     }
 }
 
-/* ---- Playback bar: play/pause and a scrub rail under a video ---- */
-/* the block takes the video's width (its --ar), so the bar spans the
-   video exactly; the bar's 48px sit in the budget's caption allowance */
-.video-block {
-    width: 100%;
-}
-.sectioned-article .video-block {
-    width: min(100%, calc(var(--section-media-h) * var(--ar)));
-}
-.sectioned-article .video-block > .media-wrapper {
-    width: 100%;
-}
-/* the glyph sits flush with the video's left edge; the rail is a 1px
-   hairline like the media's loading outline, the played part dark, with
-   a 1px tick at the playhead. The whole row is a 32px hit area. */
-.pb {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    height: 32px;
-    margin-top: 16px;
-    color: var(--color-body);
-    -webkit-user-select: none;
-    user-select: none;
-}
-.pb-toggle {
-    display: grid;
-    align-items: center;
-    justify-items: start;
-    width: 20px;
-    height: 32px;
-    padding: 0;
-    border: 0;
-    background: none;
-    color: inherit;
-    cursor: pointer;
-}
-/* Radix draws its glyphs 3px in from the canvas edge; pull the icon
-   back by as much so the triangle's edge is flush with the video's */
-.pb-toggle svg {
-    display: block;
-    margin-left: -3px;
-}
-.pb-track {
-    position: relative;
-    flex: 1;
-    height: 32px;
-    cursor: pointer;
-    touch-action: none;
-    outline: none;
-}
-.pb-rail,
-.pb-fill,
-.pb-head {
-    position: absolute;
-    pointer-events: none;
-}
-.pb-rail,
-.pb-fill {
-    top: calc(50% - 0.5px);
-    left: 0;
-    height: 1px;
-}
-.pb-rail {
-    right: 0;
-    background: var(--color-line);
-}
-.pb-fill {
-    background: currentColor;
-}
-.pb-head {
-    top: calc(50% - 5px);
-    width: 1px;
-    height: 10px;
-    background: currentColor;
-}
-.pb-track:focus-visible .pb-head {
-    background: var(--color-muted);
-}
-
 /* ---- Before / After: a labelled pair shown one asset at a time ---- */
 /* the assets share one grid cell and crossfade; each sits centred at its
    own width (its --ar against the height budget). The Before / After
-   switch sits at the right end of a video's scrub bar, or on a line of
-   its own under a still. */
+   switch sits on a line of its own under the asset. */
 .flip {
     display: grid;
     width: 100%;
@@ -876,16 +887,12 @@ body.wf-cursor-on * {
     width: min(100%, calc(var(--section-media-h) * var(--ar, 1)));
     margin-inline: auto;
 }
-.flip-asset > .media-wrapper,
-.flip-asset > .video-block {
+.flip-asset > .media-wrapper {
     width: 100%;
     margin: 0;
 }
 .flip-switch {
     white-space: nowrap;
-}
-.pb > .flip-switch {
-    margin-left: 8px;
 }
 .flip-switch-row {
     margin-top: 8px;
@@ -960,7 +967,8 @@ body.wf-cursor-on * {
     object-fit: cover;
     object-position: top;
 }
-.phone-browser svg {
+.phone-browser-top svg,
+.phone-browser-bottom svg {
     display: block;
     width: 1.1em;
     height: 1.1em;
@@ -1029,14 +1037,19 @@ body.wf-cursor-on * {
     line-height: 1.6;
     color: var(--color-body);
 }
-/* the back arrow, level with the column's top padding; fixed gaps on the
-   article are multiples of 4px, and blocks sit one 1.6em line apart */
-.article-back {
-    position: fixed;
-    /* the 20px arrow centred on the headline's 1.6em line */
-    top: calc(48px + (1.6em - 20px) / 2);
-    left: 40px;
-    z-index: 2;
+/* the breadcrumb, over the column on narrow screens and at the left edge,
+   level with the headline, once there is room for it beside the column */
+.article-crumbs {
+    margin-bottom: 1.6em;
+}
+@media (min-width: 1200px) {
+    .article-crumbs {
+        position: fixed;
+        top: 48px;
+        left: 44px;
+        z-index: 2;
+        margin: 0;
+    }
 }
 .article-main {
     width: min(100%, 572px);
@@ -1146,7 +1159,7 @@ body.wf-cursor-on * {
 .article-figure--bare .media-wrapper {
     margin: 0;
 }
-/* a row that plays together: the captions in a row of their own, then the row with its one bar under it */
+/* a row that plays together: the captions in a row of their own, then the row */
 .article-figure--bare .media-captions {
     display: flex;
     gap: 24px;

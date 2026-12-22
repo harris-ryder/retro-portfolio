@@ -61,8 +61,8 @@ export function SectionedArticle({ title, sections, extras }: Props) {
     const onKey = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return
       // leave the arrows alone inside text inputs (the demos take focus
-      // but don't use them) and on a video's scrub bar, which seeks with them
-      if ((e.target as HTMLElement | null)?.closest('input, textarea, [contenteditable], [role="slider"]')) return
+      // but don't use them)
+      if ((e.target as HTMLElement | null)?.closest('input, textarea, [contenteditable]')) return
       if (e.key === 'ArrowRight' || e.key === 'ArrowDown') go(index + 1)
       else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') go(index - 1)
       else return

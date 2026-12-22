@@ -13,8 +13,7 @@ type Props = {
   captions?: string[]
   // narrow screens: stack the pair instead of squeezing it side by side
   stack?: boolean
-  // the row's videos play at the same time on one bar under the row,
-  // rather than in turn (see VideoTogether)
+  // the row's videos play at the same time, as one, rather than in turn (see VideoTogether)
   together?: boolean
 }
 
@@ -38,8 +37,7 @@ export function MediaRow({ children, labels, captions, stack, together }: Props)
     )
   })
   const rowClass = `media-row${stack ? ' media-row--stack' : ''}`
-  // together: the one bar sits under the whole row, so the captions
-  // lead it in a row of their own
+  // together: the captions lead the row in one of their own
   if (together) return (
     <div className="media-together">
       {captions && (

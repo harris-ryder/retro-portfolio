@@ -2,12 +2,11 @@
 
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { onceFullyInView } from '@/components/inView'
-import { PlaybackBar } from '@/components/PlaybackBar'
 
 // The videos in one row play together on one clock: they start as one once
 // the longest is fully on screen, a shorter one holds its last frame while
-// the longest plays on, and when that ends they all start again. One bar
-// under the row drives the longest (the lead); the others follow it through
+// the longest plays on, and when that ends they all start again. A click
+// on any of them drives the longest (the lead); the others follow it through
 // its play, pause and seeks, and are nudged back into step if they drift.
 export type Together = {
   register: (video: HTMLVideoElement) => () => void
@@ -15,11 +14,18 @@ export type Together = {
   toggle: () => void
 }
 
-// A Video inside a provider of this context neither autoplays, loops nor
-// draws a bar of its own (see also VideoSequence, where a row plays in turn).
+// A Video inside a provider of this context neither autoplays nor loops
+// on its own (see also VideoSequence, where a row plays in turn).
 export const TogetherContext = createContext<Together | null>(null)
 
 export const useVideoTogether = () => useContext(TogetherContext)
+
+// The row's lead, for the buttons on its videos (see VideoControls); null
+// outside such a row. Apart from the context above, whose value never
+// changes, so a new lead doesn't have every video register again.
+const LeadContext = createContext<HTMLVideoElement | null>(null)
+
+export const useVideoLead = () => useContext(LeadContext)
 
 // how far a follower may fall out of step before it is moved
 const DRIFT = 0.3
@@ -27,7 +33,7 @@ const DRIFT = 0.3
 export function VideoTogether({ children }: { children: ReactNode }) {
   const videos = useRef<HTMLVideoElement[]>([])
   const [lead, setLead] = useState<HTMLVideoElement | null>(null)
-  // handed to the bar, which drives whatever it points at
+  // what a click on any of the row's videos toggles
   const leadRef = useRef<HTMLVideoElement | null>(null)
   leadRef.current = lead
 
@@ -98,9 +104,7 @@ export function VideoTogether({ children }: { children: ReactNode }) {
 
   return (
     <TogetherContext.Provider value={value}>
-      {children}
-      {/* keyed on the lead, so the bar attaches to it once it is known */}
-      {lead && <PlaybackBar key={lead.currentSrc || 'lead'} video={leadRef} />}
+      <LeadContext.Provider value={lead}>{children}</LeadContext.Provider>
     </TogetherContext.Provider>
   )
 }

@@ -1,15 +1,15 @@
 'use client'
 
 import React, { useEffect, useRef, useState } from 'react'
-import Link from 'next/link'
+import { Breadcrumb, workCrumb } from '@/components/Breadcrumb'
 import type { Project } from '@/data/projects'
 
 const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
 
 // A plain article: one centred column read top to bottom. Chapters are the
 // level-1 sections, each with its sub-chapters (level 2) under it; the text
-// comes first, then the figure in a card with its caption. A back arrow sits
-// at the top of the column and, on wide screens, the chapter list sits down
+// comes first, then the figure in a card with its caption. A breadcrumb
+// sits at the top left and, on wide screens, the chapter list sits down
 // the left edge, centred vertically, marking the chapter in view.
 export function ArticleFrame({ project }: { project: Project }) {
   // ids are unique per chapter: a sub-chapter carries its parent's slug
@@ -71,12 +71,8 @@ export function ArticleFrame({ project }: { project: Project }) {
       </nav>
 
       <main ref={main} className="article-main">
-        {/* the Work frame's back arrow, in its place */}
-        <Link href="/work" aria-label="Back to Work" className="article-back inline-flex text-muted no-underline transition-colors hover:text-body">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-            <path d="M19 12H5M11 6l-6 6 6 6" />
-          </svg>
-        </Link>
+        {/* the Work frame's breadcrumb, in its place */}
+        <Breadcrumb title={project.title} parents={workCrumb} className="article-crumbs" />
         <header className="article-head">
           <h1>{project.tagline}</h1>
         </header>

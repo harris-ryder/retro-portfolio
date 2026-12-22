@@ -44,7 +44,7 @@ export function TryMeCursor() {
       if (!root || !arrow) return
 
       const el = target.current
-      // over the side column (the back arrow and the article's details),
+      // over the side column (the breadcrumb and the article's details),
       // or within a margin of it, the native cursor comes back so the
       // arrow there is a plain link
       const side = document.querySelector('.frame-side')

@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
-import { PlaybackBar } from '@/components/PlaybackBar'
 import { useVideoSequence } from '@/components/VideoSequence'
+import { VideoControls } from '@/components/VideoControls'
 import { useVideoTogether } from '@/components/VideoTogether'
 import { onceFullyInView } from '@/components/inView'
 
@@ -10,15 +10,10 @@ type Props = {
   width: number
   height: number
   wrapperStyle?: React.CSSProperties
-  // a play/pause and scrub bar under the video (on by default); clicking
-  // the video toggles it too
-  controls?: boolean
   // show at this height (CSS px) whatever the budget, so an article's
   // phone recordings all match, scaling down with the budget when that
   // doesn't fit (see naturalWidth in pairColumn.ts)
   displayHeight?: number
-  // drawn at the right end of the scrub bar (e.g. a Before / After switch)
-  bar?: React.ReactNode
   // a device render laid over the video, which fills its screen hole; the
   // block then takes the render's size, with displayHeight still the
   // screen's (see src/data/phone.ts)
@@ -45,7 +40,9 @@ export type Frame = {
 // coming fully into view, or by hand) whichever was playing pauses
 const all = new Set<HTMLVideoElement>()
 
-export function Video({ src, width, height, wrapperStyle, controls = true, displayHeight, bar, frame, browser, safariSrc }: Props) {
+// A clip that plays or pauses when clicked, with its controls showing over
+// it while it is pointed at (see VideoControls).
+export function Video({ src, width, height, wrapperStyle, displayHeight, frame, browser, safariSrc }: Props) {
   const [ready, setReady] = useState(false)
   // with a Safari copy, which file to load is only known in the browser,
   // so neither is fetched until then
@@ -58,7 +55,7 @@ export function Video({ src, width, height, wrapperStyle, controls = true, displ
   // what the block is sized by: the render when there is one, else the video
   const boxAr = frame ? frame.width / frame.height : ar
   const boxHeight = displayHeight && frame ? displayHeight * (frame.height / frame.screen.height) : displayHeight
-  // a fixed size is a width the wrapper (or the block, with controls) keeps
+  // a fixed size is a width the wrapper (or the render) keeps
   const fixed: React.CSSProperties = boxHeight ? { width: `min(100%, ${Math.round(boxHeight * boxAr)}px)` } : {}
 
   // in a row that plays as one, the others in the row play alongside
@@ -68,6 +65,10 @@ export function Video({ src, width, height, wrapperStyle, controls = true, displ
     if (!v) return
     all.add(v)
     const onPlay = () => {
+      // two that start in the same moment (both on screen as the page
+      // opens) would each pause the other: the first has already paused
+      // this one, so it stands down
+      if (v.paused) return
       for (const other of all) if (other !== v && !other.paused && !together?.has(other)) other.pause()
     }
     v.addEventListener('play', onPlay)
@@ -97,18 +98,10 @@ export function Video({ src, width, height, wrapperStyle, controls = true, displ
     return onceFullyInView(v, () => void v.play().catch(() => {}))
   }, [grouped])
 
-  const toggle = () => {
-    if (together) return together.toggle()
-    const v = ref.current
-    if (!v) return
-    if (v.paused) void v.play()
-    else v.pause()
-  }
-
   const card = (
     <span
       className={`media-wrapper${ready ? '' : ' media-skeleton'}${safariSrc ? ' media-clear' : ''}`}
-      style={{ aspectRatio: `${width} / ${height}`, '--ar': ar, ...(controls || frame ? {} : fixed), ...wrapperStyle } as React.CSSProperties}
+      style={{ aspectRatio: `${width} / ${height}`, '--ar': ar, ...(frame ? {} : fixed), ...wrapperStyle } as React.CSSProperties}
     >
       {!ready && (
         <span className="media-loading" aria-hidden="true">
@@ -128,9 +121,11 @@ export function Video({ src, width, height, wrapperStyle, controls = true, displ
           if (el && el.readyState >= 3) setReady(true)
         }}
         onCanPlay={() => setReady(true)}
-        onClick={controls ? toggle : undefined}
-        style={{ opacity: ready ? 1 : 0, transition: 'opacity 0.25s', cursor: controls ? 'pointer' : undefined }}
+        // its own shape from the start: until it loads a video is 150px
+        // tall, which can pass for fully on screen and start it too soon
+        style={{ aspectRatio: `${width} / ${height}`, opacity: ready ? 1 : 0, transition: 'opacity 0.25s' }}
       />
+      {ready && <VideoControls video={ref} />}
     </span>
   )
   // in a frame, the video sits in the render's screen hole, under it
@@ -138,8 +133,9 @@ export function Video({ src, width, height, wrapperStyle, controls = true, displ
   // the screen runs a few render pixels under the bezel all round, so no
   // sliver of the page shows where the two edges land between pixels
   const bleed = 6
-  const shown = frame ? (
-    <span className="phone-frame" style={{ '--ar': boxAr, ...(controls ? {} : fixed) } as React.CSSProperties}>
+  if (!frame) return card
+  return (
+    <span className="phone-frame" style={{ '--ar': boxAr, ...fixed } as React.CSSProperties}>
       <span
         className={`phone-frame-screen${browser ? ` phone-browser phone-browser--${browser.theme}` : ''}`}
         style={{
@@ -158,16 +154,6 @@ export function Video({ src, width, height, wrapperStyle, controls = true, displ
       </span>
       <img className="phone-frame-render" src={frame.src} alt="" width={frame.width} height={frame.height} draggable={false} />
     </span>
-  ) : card
-  // in a row that plays as one, the row has the bar
-  if (!controls || together) return shown
-
-  // the video and its bar share one block, which takes the video's width
-  return (
-    <div className="video-block" style={{ '--ar': boxAr, ...fixed } as React.CSSProperties}>
-      {shown}
-      <PlaybackBar video={ref}>{bar}</PlaybackBar>
-    </div>
   )
 }
 

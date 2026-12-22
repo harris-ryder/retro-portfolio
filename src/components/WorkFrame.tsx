@@ -1,9 +1,8 @@
 'use client'
 
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
-import Link from 'next/link'
-import { ArrowLeftIcon } from '@radix-ui/react-icons'
 import { useSelectedLayoutSegment } from 'next/navigation'
+import { Breadcrumb, workCrumb } from '@/components/Breadcrumb'
 import { ProjectList } from '@/components/ProjectList'
 import type { Project, Section } from '@/data/projects'
 import type { WorkItem } from '@/data/links'
@@ -58,7 +57,7 @@ const item = (s: Section, wide: boolean) => [
 // line and the rows, and pointing at (or focusing) a row shows that
 // article's opening media at the top of the media column, just where the
 // article has it, with its clip playing. Opening an article swaps the side
-// column for a back arrow, the project's Company, Year, Overview and
+// column for a breadcrumb, the project's Company, Year, Overview and
 // Contribution, and at the bottom the text of whichever section is in
 // the frame (nearest the middle of the window); the column fills with
 // the sections. The opening media is the same element in the same place
@@ -179,17 +178,7 @@ export function Frame({ project, list }: { project: Project | null; list?: List 
         <div key={project?.slug ?? 'list'} className="frame-side-top flex flex-col gap-[1.6em]">
           {project ? (
             <>
-              {/* a back arrow in place of a breadcrumb, Radix's like the playback bar's icons */}
-              <p>
-                <Link
-                  href="/work"
-                  aria-label="Back to Work"
-                  className="-ml-[3px] inline-flex no-underline transition-colors hover:text-muted"
-                >
-                  {/* at Radix's own 15px, the ink of the body, so it sits with the playback bar's play glyph */}
-                  <ArrowLeftIcon aria-hidden="true" />
-                </Link>
-              </p>
+              <Breadcrumb title={project.title} parents={workCrumb} />
               <dl className="frame-meta">
                 {project.company && (
                   <div>
@@ -215,11 +204,7 @@ export function Frame({ project, list }: { project: Project | null; list?: List 
             </>
           ) : (
             <>
-              <p>
-                <Link href="/" className="text-muted no-underline transition-colors hover:text-body">Harris</Link>
-                <span className="text-muted">{' / '}</span>
-                Work
-              </p>
+              <Breadcrumb title="Work" />
               {list && <ProjectList items={list.items} onHover={hover} />}
             </>
           )}
@@ -234,12 +219,12 @@ export function Frame({ project, list }: { project: Project | null; list?: List 
       <ol ref={column} className="frame-column">
         {project
           ? sections.map((s, i) => (
-              <li key={`${project.slug}/${i}`} id={ids[i]} className="frame-item">
+              <li key={`${project.slug}/${i}`} id={ids[i]} className={list && i === 0 ? 'frame-item frame-lead' : 'frame-item'}>
                 {item(s, wide)}
               </li>
             ))
           : peek && peek.sections[0] && (
-              <li key={`${peek.slug}/0`} className="frame-item frame-peek" aria-hidden="true">
+              <li key={`${peek.slug}/0`} className="frame-item frame-lead frame-peek" aria-hidden="true">
                 {item(peek.sections[0], wide)}
               </li>
             )}

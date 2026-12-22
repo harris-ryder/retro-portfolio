@@ -11,7 +11,7 @@ const P = '/images/prompt-lego'
 const phone = (name: string, alt: string) => <Img src={`${P}/${name}.webp`} alt={alt} width={828} height={1452} />
 /** A loose Figma sketch, flattened onto the canvas grey. */
 const sketch = (name: string, alt: string) => <Img src={`${P}/${name}.webp`} alt={alt} width={1000} height={856} />
-/** A recording of the prototype's phone, captured at 2x, with a scrub bar under it. Every
+/** A recording of the prototype's phone, captured at 2x. Every
  *  recording shows at the same 720px (a 324px-wide phone), whatever the text beside it. */
 const proto = (name: string) => <Video src={`/videos/prompt-lego/${name}.mp4`} width={828} height={1840} displayHeight={720} />
 

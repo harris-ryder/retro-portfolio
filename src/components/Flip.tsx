@@ -1,8 +1,8 @@
 'use client'
 
-import { Children, Fragment, cloneElement, isValidElement, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { Children, Fragment, isValidElement, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { SequenceContext, type Sequence } from '@/components/VideoSequence'
-import { Video, type Frame } from '@/components/Video'
+import type { Frame } from '@/components/Video'
 import { onceFullyInView } from '@/components/inView'
 
 type Props = {
@@ -13,13 +13,12 @@ type Props = {
   hold?: number
 }
 
-type AssetProps = { width?: number; height?: number; src?: string; bar?: ReactNode; frame?: Frame }
+type AssetProps = { width?: number; height?: number; frame?: Frame }
 
 // A Before / After pair (or longer run) shown one asset at a time in one
 // slot, with a "Before / After" switch in the voice of the page's other
-// text: the one on show dark, the rest grey, each a button. On a video
-// the switch sits at the right end of the scrub bar's row; under a still
-// it gets a line of its own. The round begins once the slot is fully on
+// text: the one on show dark, the rest grey, each a button,
+// on a line of its own under the asset. The round begins once the slot is fully on
 // screen (or when one is chosen): a video flips to the next asset when
 // it ends, a still after a hold, the last back to the first, and
 // choosing one starts the round from it. Assets crossfade, and only the
@@ -89,12 +88,11 @@ export function Flip({ children, labels, hold = 4000 }: Props) {
           const frame = asset?.props.frame
           const ar = frame ? frame.width / frame.height
             : asset?.props.width && asset.props.height ? asset.props.width / asset.props.height : undefined
-          const isVideo = !!asset && (asset.type === Video || /\.mp4$/.test(asset.props.src ?? ''))
           return (
             <div key={i} className="flip-item" data-on={i === index} aria-hidden={i !== index}>
               <div className="flip-asset" style={ar ? ({ '--ar': ar } as React.CSSProperties) : undefined}>
-                {isVideo && asset ? cloneElement(asset, { bar: switcher }) : item}
-                {!isVideo && <p className="flip-switch-row">{switcher}</p>}
+                {item}
+                <p className="flip-switch-row">{switcher}</p>
               </div>
             </div>
           )
