@@ -10,6 +10,7 @@
     --color-faint: #b4b4b4;  /* chapter list, every container's border */
     --color-line: #e3e3e3;   /* hairlines */
     --color-fill: #efefef;   /* the one grey fill (diagram tags, phone pill) */
+    --color-tile: #ebebeb;   /* the bento box phones sit in */
     --color-page: #ffffff;
     --color-link: #0000ee;
     --color-link-hover: #0000a8;
@@ -223,11 +224,21 @@
     flex: var(--ar, 1) 1 0;
     max-width: calc(var(--frame-media-h) * var(--ar, 1));
 }
-/* a phone's caption, "(01)", a little smaller than the page's text, to
-   the left of its phone and level with the status bar. The first one
-   stands in the space between the columns, or in the row's own padding
-   when there is only one column. On a phone there is no room beside the
-   pair, so it sits above, at the left */
+/* a pair of phones sits in one bento box, a grey tile as wide as the
+   column. Each has its caption, "(01)", a little smaller than the page's
+   text, to its left and level with the status bar; in a box too narrow
+   for that the caption sits above its phone, in the box's padding */
+.frame-article .media-row:has(> .media-cell > .phone-frame) {
+    container-type: inline-size;
+    justify-content: space-evenly;
+    gap: 12px;
+    padding: 40px 12px;
+    border-radius: var(--squircle-radius);
+    background: var(--color-tile);
+}
+.frame-article .media-cell:has(> .phone-frame) {
+    position: relative;
+}
 .media-cell:has(> .phone-frame) > figcaption {
     font-size: 12px;
     line-height: 1.6;
@@ -235,30 +246,36 @@
     text-align: left;
     white-space: nowrap;
 }
+.frame-article .media-cell:has(> .phone-frame) > figcaption {
+    position: absolute;
+    bottom: 100%;
+    left: 2px;
+    margin: 0 0 6px;
+}
 .media-cell:has(> .phone-frame) > figcaption::before {
     content: '(';
 }
 .media-cell:has(> .phone-frame) > figcaption::after {
     content: ')';
 }
-@media (min-width: 640px) {
-    .frame-article .media-row:has(> .media-cell > .phone-frame):has(> .media-cell > figcaption) {
-        gap: 68px;
-        padding-left: 56px;
-    }
+/* room for both captions beside two phones at full size. They take no
+   space, so the phones are centred in the box by themselves, with the
+   same space either side of them as between them */
+@container (min-width: 680px) {
     .frame-article .media-cell:has(> .phone-frame) {
-        position: relative;
+        flex: none;
+        max-width: none;
     }
     .frame-article .media-cell:has(> .phone-frame) > figcaption {
-        position: absolute;
         top: 8px;
         right: 100%;
+        bottom: auto;
+        left: auto;
         margin: 0 12px 0 0;
     }
-}
-@media (min-width: 1024px) {
-    .frame-article .media-row:has(> .media-cell > .phone-frame):has(> .media-cell > figcaption) {
-        padding-left: 0;
+    /* over the width Video sets, a share of a cell that is now sized by it */
+    .frame-article .media-cell > .phone-frame {
+        width: calc(var(--frame-media-h) * var(--ar)) !important;
     }
 }
 .frame-article .wf-demo {
