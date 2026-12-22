@@ -32,32 +32,6 @@
     line-height: 1.6;
 }
 
-/* Suisse Works (Swiss Typefaces) is the site's one family. The files are
-   licensed, so they are not in the repo: drop the web package's woff2s
-   into public/fonts under these names (or point the three src lines at
-   theirs). Until they are there the stack falls back to Georgia. */
-@font-face {
-    font-family: 'Suisse Works';
-    src: url('/fonts/SuisseWorks-Regular.woff2') format('woff2');
-    font-weight: 400;
-    font-style: normal;
-    font-display: swap;
-}
-@font-face {
-    font-family: 'Suisse Works';
-    src: url('/fonts/SuisseWorks-RegularItalic.woff2') format('woff2');
-    font-weight: 400;
-    font-style: italic;
-    font-display: swap;
-}
-@font-face {
-    font-family: 'Suisse Works';
-    src: url('/fonts/SuisseWorks-Medium.woff2') format('woff2');
-    font-weight: 500;
-    font-style: normal;
-    font-display: swap;
-}
-
 @keyframes fade-in {
     from { opacity: 0; transform: translateY(-6px); }
     to   { opacity: 1; transform: translateY(0); }
@@ -438,7 +412,7 @@ body.wf-cursor-on * {
         box-sizing: border-box;
         margin: 0;
         padding: 0;
-        font-family: 'Suisse Works', Georgia, 'Times New Roman', serif;
+        font-family: Arial, Helvetica, sans-serif;
     }
 
     a {
@@ -1080,7 +1054,7 @@ body.wf-cursor-on * {
 }
 
 /* ---- Article layout: one centred column, chapters down the left (see ArticleFrame) ----
-   The same type as the Work frame: Suisse Works 14px / 1.6, body text, labels
+   The same type as the Work frame: Arial 14px / 1.6, body text, labels
    and quiet text in muted, nothing else. */
 .article {
     position: relative;
@@ -1304,7 +1278,7 @@ body.wf-cursor-on * {
     text-transform: uppercase;
     container-type: inline-size;
 }
-/* on every element, since the site sets its serif on every element */
+/* on every element, since the site sets its font on every element */
 .turn,
 .turn * {
     font-family: ui-monospace, 'SF Mono', 'Menlo', 'Cascadia Code', 'Roboto Mono', monospace;
