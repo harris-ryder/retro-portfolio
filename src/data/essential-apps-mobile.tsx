@@ -32,7 +32,7 @@ export const essentialAppsMobile: Project = {
     {
       title: 'Build flow',
       media: (
-        <MediaRow captions={['Before', 'After']}>
+        <MediaRow captions={['01', '02']}>
           {phone('build-before')}
           {phone('build-after')}
         </MediaRow>
@@ -46,7 +46,7 @@ export const essentialAppsMobile: Project = {
     {
       title: 'Resize flow',
       media: (
-        <MediaRow captions={['Before', 'After']}>
+        <MediaRow captions={['01', '02']}>
           {phone('resize-before')}
           {phone('resize-after')}
         </MediaRow>
@@ -60,7 +60,7 @@ export const essentialAppsMobile: Project = {
     {
       title: 'Prompt interview',
       media: (
-        <MediaRow captions={['Before', 'After']}>
+        <MediaRow captions={['01', '02']}>
           {phone('lego-before')}
           {phone('lego-after')}
         </MediaRow>

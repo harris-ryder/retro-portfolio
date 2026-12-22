@@ -9,7 +9,8 @@ type Props = {
   // a label per child, e.g. ['Before', 'After']: the children are then
   // shown one at a time in one slot, flipping between them (see Flip)
   labels?: string[]
-  // a caption per child, shown above it, with the pair kept side by side
+  // a caption per child, with the pair kept side by side: beside a phone,
+  // level with its status bar, where there's room, else above it
   captions?: string[]
   // narrow screens: stack the pair instead of squeezing it side by side
   stack?: boolean

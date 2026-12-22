@@ -249,6 +249,44 @@
     flex: var(--ar, 1) 1 0;
     max-width: calc(var(--frame-media-h) * var(--ar, 1));
 }
+/* a phone's caption, "[01]", a little smaller than the page's text, to
+   the left of its phone and level with the status bar. The first one
+   stands in the space between the columns, or in the row's own padding
+   when there is only one column. On a phone there is no room beside the
+   pair, so it sits above, at the left */
+.media-cell:has(> .phone-frame) > figcaption {
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--color-body);
+    text-align: left;
+    white-space: nowrap;
+}
+.media-cell:has(> .phone-frame) > figcaption::before {
+    content: '[';
+}
+.media-cell:has(> .phone-frame) > figcaption::after {
+    content: ']';
+}
+@media (min-width: 640px) {
+    .frame-article .media-row:has(> .media-cell > .phone-frame):has(> .media-cell > figcaption) {
+        gap: 68px;
+        padding-left: 56px;
+    }
+    .frame-article .media-cell:has(> .phone-frame) {
+        position: relative;
+    }
+    .frame-article .media-cell:has(> .phone-frame) > figcaption {
+        position: absolute;
+        top: 8px;
+        right: 100%;
+        margin: 0 12px 0 0;
+    }
+}
+@media (min-width: 1024px) {
+    .frame-article .media-row:has(> .media-cell > .phone-frame):has(> .media-cell > figcaption) {
+        padding-left: 0;
+    }
+}
 .frame-article .wf-demo {
     /* its height is the demo's own shape plus 48px of padding (32px across) */
     width: min(100%, calc((var(--frame-media-h) - 48px) * var(--ar, 1.15) + 32px));

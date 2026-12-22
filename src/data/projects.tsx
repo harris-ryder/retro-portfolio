@@ -82,7 +82,7 @@ export const projects: Project[] = [
       {
         title: 'Mobile',
         media: (
-          <MediaRow captions={['Before', 'After']}>
+          <MediaRow captions={['01', '02']}>
             <Video src="/videos/nothing-ai-builder/old-mobile-flow.mp4" width={1080} height={2114} displayHeight={720} frame={nothingPhone} browser={{ theme: 'dark', url: 'playground.nothing.tech' }} />
             <Video src="/videos/nothing-ai-builder/web-mobile-flow.mp4" width={1080} height={2114} displayHeight={720} frame={nothingPhone} browser={{ theme: 'light', url: 'playground.nothing.tech' }} />
           </MediaRow>
