@@ -6,6 +6,7 @@
    eases smoothly (shortest path) rather than snapping. When no demo is
    active, or the pointer leaves the window, the native cursor is restored. */
 import { useEffect, useRef } from 'react'
+import { reducedMotion } from '@/components/inView'
 import { subscribeBadge } from './focusManager'
 
 /* The arrow art (below) points up-and-left along its spine: the angle,
@@ -66,6 +67,9 @@ export function TryMeCursor() {
       root.style.transform = `translate(${x}px, ${y}px)`
       root.style.opacity = '1'
       document.body.classList.add('wf-cursor-on')
+
+      // with reduced motion on it stays an ordinary, upright pointer
+      if (reducedMotion()) return
 
       // Just swapped in: seed the orientation to "pointing up" with no
       // animation, so the ease below runs from there rather than snapping.

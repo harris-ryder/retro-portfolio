@@ -24,13 +24,18 @@ export function onceFullyInView(el: Element, cb: () => void): () => void {
   return () => io.disconnect()
 }
 
+// Whether the visitor has asked their system for less motion.
+export const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
+
 // The same for a video about to start by itself, except that it gives way
 // to one that is already playing and still wholly on screen: in a tall
 // window two can be, and starting the second would stop the first. It then
 // starts once the page has moved and the other is partly off, if it is
 // still on screen itself. Videos for which `mine` is true (the rest of its
-// own row) don't hold it up.
+// own row) don't hold it up. With reduced motion on it never calls back: the
+// video holds its first frame until it is played by hand.
 export function onceItsTurn(el: Element, cb: () => void, mine: (video: HTMLVideoElement) => boolean = () => false): () => void {
+  if (reducedMotion()) return () => {}
   const whole = (e: Element) => {
     const r = e.getBoundingClientRect()
     return r.height > 0 && r.top >= -1 && r.left >= -1 && r.bottom <= window.innerHeight + 1 && r.right <= window.innerWidth + 1

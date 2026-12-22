@@ -3,7 +3,7 @@
 import { Children, Fragment, isValidElement, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { SequenceContext, type Sequence } from '@/components/VideoSequence'
 import type { Frame } from '@/components/Video'
-import { onceItsTurn } from '@/components/inView'
+import { onceItsTurn, reducedMotion } from '@/components/inView'
 
 type Props = {
   children: ReactNode
@@ -44,6 +44,8 @@ export function Flip({ children, labels, hold = 4000 }: Props) {
   useEffect(() => {
     const slot = slotRef.current
     if (!slot || !started) return
+    // with reduced motion on, only a click changes the asset
+    const still = reducedMotion()
     const next = () => setIndex(i => (i + 1) % items.length)
     const videos = Array.from(slot.children).map(item => item.querySelector('video'))
     videos.forEach((video, i) => {
@@ -53,9 +55,11 @@ export function Flip({ children, labels, hold = 4000 }: Props) {
     if (video) {
       video.currentTime = 0
       void video.play().catch(() => {})
+      if (still) return
       video.addEventListener('ended', next)
       return () => video.removeEventListener('ended', next)
     }
+    if (still) return
     const timer = window.setTimeout(next, hold)
     return () => window.clearTimeout(timer)
   }, [index, items.length, hold, started])

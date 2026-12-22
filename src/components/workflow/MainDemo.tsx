@@ -185,7 +185,7 @@ export function MainDemo() {
                 </span>
 
                 <div
-                  className={`flex items-center gap-[11px] transition-transform duration-[240ms] ease-[cubic-bezier(0.5,0,0.3,1)] ${
+                  className={`flex items-center gap-[11px] transition-transform motion-reduce:transition-none duration-[240ms] ease-[cubic-bezier(0.5,0,0.3,1)] ${
                     expanded ? 'translate-x-0' : 'translate-x-[46px]'
                   }`}
                 >

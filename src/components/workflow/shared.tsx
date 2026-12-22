@@ -6,7 +6,8 @@
    identical across the old-version / first-version / main branches;
    only the flow logic (in each demo file) differs.
    ------------------------------------------------------------------ */
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { reducedMotion } from '@/components/inView'
 
 export const FIGMA_URL =
   'https://www.figma.com/design/mFBgMro5cRqbcp7enMvyKt/Master-Feedback-File?node-id=1-10&t=kOIdBK0BdjARK0jB-1'
@@ -91,7 +92,7 @@ export function ClipboardPanel({
     const el = scrollRef.current
     if (!el) return
     const t = setTimeout(() => {
-      el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' })
+      el.scrollTo({ top: el.scrollHeight, behavior: reducedMotion() ? 'auto' : 'smooth' })
     }, 150)
     return () => clearTimeout(t)
   }, [copied])
@@ -290,6 +291,14 @@ export function UploadScreen({ onContinue }: { onContinue: () => void }) {
 }
 
 export function HelpScreen({ onBack }: { onBack?: () => void }) {
+  const video = useRef<HTMLVideoElement>(null)
+  // with reduced motion on, the clip waits to be played by hand
+  const [still, setStill] = useState(false)
+  useEffect(() => {
+    if (reducedMotion()) setStill(true)
+    else void video.current?.play().catch(() => {})
+  }, [])
+
   return (
     <div className={`${SCREEN_BASE} animate-slide-in`}>
       <div
@@ -310,7 +319,8 @@ export function HelpScreen({ onBack }: { onBack?: () => void }) {
         <video
           className="block w-full rounded-[10px] bg-[#eaeaea]"
           src="/videos/workflow/help-demo.mp4"
-          autoPlay
+          ref={video}
+          controls={still}
           muted
           loop
           playsInline

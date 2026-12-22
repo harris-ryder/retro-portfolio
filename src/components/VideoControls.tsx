@@ -17,6 +17,9 @@ export function VideoControls({ video }: { video: React.RefObject<HTMLVideoEleme
   const lead = useVideoLead()
   const [playing, setPlaying] = useState(false)
   const [tapped, setTapped] = useState(false)
+  const [pointed, setPointed] = useState(false)
+  const [focused, setFocused] = useState(false)
+  const shown = pointed || focused || tapped
   const bar = useRef<HTMLSpanElement>(null)
   const timer = useRef<number | undefined>(undefined)
   useEffect(() => () => window.clearTimeout(timer.current), [])
@@ -26,7 +29,8 @@ export function VideoControls({ video }: { video: React.RefObject<HTMLVideoEleme
     if (!v) return
     let raf = 0
     // set straight on the bar: it moves every frame while playing, which
-    // timeupdate is too coarse for
+    // timeupdate is too coarse for. Only while the controls show, as each
+    // move is a layout
     const read = () => bar.current?.style.setProperty('--played', String(v.duration ? v.currentTime / v.duration : 0))
     const tick = () => {
       read()
@@ -35,8 +39,8 @@ export function VideoControls({ video }: { video: React.RefObject<HTMLVideoEleme
     const update = () => {
       cancelAnimationFrame(raf)
       setPlaying(!v.paused)
-      if (v.paused) read()
-      else tick()
+      if (shown && !v.paused) tick()
+      else read()
     }
     const events = ['play', 'pause', 'seeked', 'loadedmetadata']
     events.forEach(e => v.addEventListener(e, update))
@@ -45,7 +49,7 @@ export function VideoControls({ video }: { video: React.RefObject<HTMLVideoEleme
       cancelAnimationFrame(raf)
       events.forEach(e => v.removeEventListener(e, update))
     }
-  }, [lead, video])
+  }, [lead, video, shown])
 
   const toggle = () => {
     const v = lead ?? video.current
@@ -58,7 +62,18 @@ export function VideoControls({ video }: { video: React.RefObject<HTMLVideoEleme
   }
 
   return (
-    <button type="button" className="video-controls" data-tapped={tapped} onClick={toggle} aria-label={playing ? 'Pause video' : 'Play video'}>
+    <button
+      type="button"
+      className="video-controls"
+      data-tapped={tapped}
+      onClick={toggle}
+      onPointerEnter={() => setPointed(true)}
+      onPointerLeave={() => setPointed(false)}
+      onFocus={e => setFocused(e.currentTarget.matches(':focus-visible'))}
+      onKeyDown={() => setFocused(true)}
+      onBlur={() => setFocused(false)}
+      aria-label={playing ? 'Pause video' : 'Play video'}
+    >
       {/* both kept loaded, so the swap doesn't blink */}
       <span className="video-controls-icons">
         <img className="video-controls-icon" src="/images/icons/play.svg" alt="" width={15.5686} height={18} data-on={!playing} draggable={false} />
