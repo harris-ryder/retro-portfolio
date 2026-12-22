@@ -1,7 +1,7 @@
 'use client'
 
 import { createContext, useContext, useMemo, useRef, type ReactNode } from 'react'
-import { onceFullyInView } from '@/components/inView'
+import { onceItsTurn } from '@/components/inView'
 
 // The videos in one row play in turn: the first starts once it is fully
 // on screen, holds its last frame when it ends, then the next plays, and
@@ -43,10 +43,10 @@ export function VideoSequence({ children }: { children: ReactNode }) {
       let waiting: (() => void) | undefined
       if (!started.current) {
         started.current = true
-        waiting = onceFullyInView(video, () => {
+        waiting = onceItsTurn(video, () => {
           waiting = undefined
           void video.play().catch(() => {})
-        })
+        }, v => videos.current.includes(v))
       }
       return () => {
         video.removeEventListener('ended', onEnded)

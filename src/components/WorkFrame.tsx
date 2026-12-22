@@ -118,14 +118,21 @@ export function Frame({ project, list }: { project: Project | null; list?: List 
   }, [sections])
 
   // on scroll and resize, the section whose media is nearest the middle
-  // of the window is the one in the frame
+  // of the window is the one in the frame. At the top of the page the line
+  // starts from the first section's own middle instead, and moves down as
+  // the page scrolls: in a tall window the second can be nearer the middle
+  // before anything has been scrolled
   useEffect(() => {
     const list = column.current
     if (!list) return
     let scheduled = false
     const update = () => {
       scheduled = false
-      const middle = window.innerHeight / 2
+      const first = list.children[0]?.getBoundingClientRect()
+      const middle = Math.min(
+        window.innerHeight / 2,
+        first ? (first.top + first.bottom) / 2 + 2 * window.scrollY : Infinity,
+      )
       let nearest = 0
       let nearestBy = Infinity
       Array.from(list.children).forEach((item, i) => {

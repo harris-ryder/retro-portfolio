@@ -70,6 +70,12 @@
    and the next. The media column takes the rest of the width, and each
    piece of media sits against its right edge, as far in from the
    window's right as the side column is from its left. ---- */
+@property --frame-media-h {
+    /* a length, so that it can be animated (see .frame-lead) */
+    syntax: '<length>';
+    inherits: true;
+    initial-value: 600px;
+}
 .frame-article {
     /* no taller than the window allows, nor than a real phone: a Nothing
        phone is 160mm, and 600px at 96 to the inch is just short of it */
@@ -101,13 +107,22 @@
     .frame-item > .frame-text {
         align-self: flex-start;
     }
-    /* the opening media, which is also what the Work list shows on hover
-       (one element in one place, so it can't change size between them):
+    /* on the Work list's hover an article's opening media is shown large:
        twice the measure, or as large as fits beside the side column and
-       in the window with the same 46px under it as over it */
+       in the window with the same 46px under it as over it. It is the
+       same element once the article opens, and shrinks from there to the
+       size of the media below it (and grows again on the way back) */
     .frame-lead {
+        transition: width 0.6s cubic-bezier(0.65, 0, 0.35, 1), --frame-media-h 0.6s cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    .frame-lead.frame-peek {
         --frame-media-h: calc(100dvh - 92px);
         width: min(100%, 1532px);
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .frame-lead {
+            transition: none;
+        }
     }
     /* the side column fills the window's height and stays put, the list
        (or the breadcrumb and details) at its top, the current text at

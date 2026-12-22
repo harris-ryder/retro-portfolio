@@ -23,3 +23,36 @@ export function onceFullyInView(el: Element, cb: () => void): () => void {
   io.observe(el)
   return () => io.disconnect()
 }
+
+// The same for a video about to start by itself, except that it gives way
+// to one that is already playing and still wholly on screen: in a tall
+// window two can be, and starting the second would stop the first. It then
+// starts once the page has moved and the other is partly off, if it is
+// still on screen itself. Videos for which `mine` is true (the rest of its
+// own row) don't hold it up.
+export function onceItsTurn(el: Element, cb: () => void, mine: (video: HTMLVideoElement) => boolean = () => false): () => void {
+  const whole = (e: Element) => {
+    const r = e.getBoundingClientRect()
+    return r.height > 0 && r.top >= -1 && r.left >= -1 && r.bottom <= window.innerHeight + 1 && r.right <= window.innerWidth + 1
+  }
+  const busy = () => Array.from(document.querySelectorAll('video')).some(v => v !== el && !el.contains(v) && !mine(v) && !v.paused && whole(v))
+  let stop = () => {}
+  const watch = () => {
+    stop = onceFullyInView(el, () => {
+      if (!busy()) return cb()
+      const again = () => {
+        if (busy()) return
+        stop()
+        watch()
+      }
+      window.addEventListener('scroll', again, { passive: true })
+      window.addEventListener('resize', again)
+      stop = () => {
+        window.removeEventListener('scroll', again)
+        window.removeEventListener('resize', again)
+      }
+    })
+  }
+  watch()
+  return () => stop()
+}

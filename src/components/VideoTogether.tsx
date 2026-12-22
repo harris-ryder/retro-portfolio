@@ -1,7 +1,7 @@
 'use client'
 
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { onceFullyInView } from '@/components/inView'
+import { onceItsTurn } from '@/components/inView'
 
 // The videos in one row play together on one clock: they start as one once
 // the longest is fully on screen, a shorter one holds its last frame while
@@ -91,7 +91,7 @@ export function VideoTogether({ children }: { children: ReactNode }) {
     lead.addEventListener('timeupdate', sync)
     lead.addEventListener('ended', restart)
     // the round opens once the lead is fully on screen
-    const stop = onceFullyInView(lead, () => void lead.play().catch(() => {}))
+    const stop = onceItsTurn(lead, () => void lead.play().catch(() => {}), v => videos.current.includes(v))
     return () => {
       stop()
       lead.removeEventListener('play', sync)

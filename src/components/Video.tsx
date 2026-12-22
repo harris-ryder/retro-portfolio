@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useVideoSequence } from '@/components/VideoSequence'
 import { VideoControls } from '@/components/VideoControls'
 import { useVideoTogether } from '@/components/VideoTogether'
-import { onceFullyInView } from '@/components/inView'
+import { onceItsTurn } from '@/components/inView'
 
 type Props = {
   src: string
@@ -95,7 +95,7 @@ export function Video({ src, width, height, wrapperStyle, displayHeight, frame, 
   useEffect(() => {
     const v = ref.current
     if (grouped || !v) return
-    return onceFullyInView(v, () => void v.play().catch(() => {}))
+    return onceItsTurn(v, () => void v.play().catch(() => {}))
   }, [grouped])
 
   const card = (

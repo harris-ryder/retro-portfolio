@@ -3,7 +3,7 @@
 import { Children, Fragment, isValidElement, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { SequenceContext, type Sequence } from '@/components/VideoSequence'
 import type { Frame } from '@/components/Video'
-import { onceFullyInView } from '@/components/inView'
+import { onceItsTurn } from '@/components/inView'
 
 type Props = {
   children: ReactNode
@@ -38,7 +38,7 @@ export function Flip({ children, labels, hold = 4000 }: Props) {
   useEffect(() => {
     const slot = slotRef.current
     if (!slot || started) return
-    return onceFullyInView(slot, () => setStarted(true))
+    return onceItsTurn(slot, () => setStarted(true))
   }, [started])
 
   useEffect(() => {
