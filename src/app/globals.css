@@ -82,7 +82,7 @@
         align-self: flex-start;
     }
     /* on the Work list's hover an article's opening media is shown large:
-       twice the measure, or as large as fits beside the side column and
+       960px wide, or as large as fits beside the side column and
        in the window with the same 46px under it as over it. It is the
        same element once the article opens, and shrinks from there to the
        size of the media below it (and grows again on the way back) */
@@ -91,7 +91,7 @@
     }
     .frame-lead.frame-peek {
         --frame-media-h: calc(100dvh - 92px);
-        width: min(100%, 1532px);
+        width: min(100%, 960px);
     }
     @media (prefers-reduced-motion: reduce) {
         .frame-lead {
@@ -223,7 +223,7 @@
     flex: var(--ar, 1) 1 0;
     max-width: calc(var(--frame-media-h) * var(--ar, 1));
 }
-/* a phone's caption, "[01]", a little smaller than the page's text, to
+/* a phone's caption, "(01)", a little smaller than the page's text, to
    the left of its phone and level with the status bar. The first one
    stands in the space between the columns, or in the row's own padding
    when there is only one column. On a phone there is no room beside the
@@ -236,10 +236,10 @@
     white-space: nowrap;
 }
 .media-cell:has(> .phone-frame) > figcaption::before {
-    content: '[';
+    content: '(';
 }
 .media-cell:has(> .phone-frame) > figcaption::after {
-    content: ']';
+    content: ')';
 }
 @media (min-width: 640px) {
     .frame-article .media-row:has(> .media-cell > .phone-frame):has(> .media-cell > figcaption) {
@@ -413,6 +413,12 @@ body.wf-cursor-on * {
         margin: 0;
         padding: 0;
         font-family: Arial, Helvetica, sans-serif;
+    }
+
+    /* the labels in the media column, such as the Before / After switch
+       under a recording, are in capitals */
+    .frame-column :is(figcaption, .flip-switch button, .media-caption) {
+        text-transform: uppercase;
     }
 
     a {
