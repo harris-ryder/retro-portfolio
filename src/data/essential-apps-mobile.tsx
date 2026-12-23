@@ -21,7 +21,7 @@ export const essentialAppsMobile: Project = {
     {
       title: 'Overview',
       // two sets of three home screens filled with widgets, 12 s
-      media: <Video src="/videos/essential-apps-mobile/homes.mp4" width={1788} height={1104} />,
+      media: <Video src="/videos/essential-apps-mobile/home-screens.mp4" width={1788} height={1104} />,
       body: <>
         <p>You describe a widget in a chat, an agent writes it, and it lands on your home screen. Essential Apps began on the web. This is the Android app that followed, with 3,000 monthly active users.</p>
         <p>I was the design engineer in a team of one product manager and seven engineers. I carried the web designs over to the phone and led the frontend in Kotlin and Jetpack Compose.</p>
