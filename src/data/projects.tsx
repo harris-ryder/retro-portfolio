@@ -67,7 +67,7 @@ export const projects: Project[] = [
     tagline: 'A ground-up rewrite of the Essential Apps interface',
     date: '2026',
     company: 'Nothing',
-    contribution: 'Design, Lead front-end engineering',
+    contribution: 'Design, lead front-end engineering',
     sections: [
       {
         title: 'Overview',
@@ -139,7 +139,7 @@ export const projects: Project[] = [
       {
         title: 'Fun',
         media: (
-          <MediaRow captions={['01', '02']}>
+          <MediaRow>
             <Video src="/videos/nothing-ai-builder/tetris-fun.mp4" width={1080} height={2400} displayHeight={720} frame={nothingPhone} />
             <Img src="/images/nothing-ai-builder/widgets.webp" alt="Windows 98 themed widgets on device" width={900} height={2000} frame={nothingPhone} />
           </MediaRow>
@@ -157,7 +157,7 @@ export const projects: Project[] = [
     tagline: 'The swipe-up search that shipped with Phone (3)',
     date: '2025',
     company: 'Nothing',
-    contribution: 'Backend optimisation, User research',
+    contribution: 'Back-end optimisation, user research',
     sections: [
       {
         title: 'Overview',
@@ -172,7 +172,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'playground',
-    title: 'Playground',
+    title: 'Nothing Playground',
     tagline: 'Nothing’s community site for making and sharing widgets',
     date: '2025',
     company: 'Nothing',
@@ -201,7 +201,7 @@ export const projects: Project[] = [
     tagline: 'A review tool for feedback on 3D models',
     date: '2024',
     company: 'ModelNote',
-    contribution: 'Creator',
+    contribution: 'Design, full-stack engineering',
     sections: [
       {
         title: 'Overview',
@@ -220,7 +220,7 @@ export const projects: Project[] = [
     tagline: 'A prefilled, single-dose injector',
     date: '2023',
     company: 'Apiject',
-    contribution: 'Creative Technologist',
+    contribution: 'Creative technology, invention',
     sections: [
       {
         title: 'Overview',
@@ -235,7 +235,7 @@ export const projects: Project[] = [
         title: 'Patents',
         // the front pages of two of the patents, from the WIPO publications
         media: (
-          <MediaRow>
+          <MediaRow boxed>
             <Img src="/images/apiject/patent-wo2022053948.webp" alt="Front page of international patent publication WO 2022/053948, Pre-filled multi-fluid medical delivery assemblies" width={1000} height={1415} />
             <Img src="/images/apiject/patent-wo2022180488.webp" alt="Front page of international patent publication WO 2022/180488, Pre-filled multi-fluid medical delivery assemblies" width={1000} height={1415} />
           </MediaRow>
@@ -250,7 +250,7 @@ export const projects: Project[] = [
     tagline: 'A review tool for design work, from live sites to Figma files',
     date: '2024',
     company: 'Workflow',
-    contribution: 'Founding engineer',
+    contribution: 'Web app engineering, Figma plugin design',
     sections: [
       {
         title: 'Overview',
@@ -285,7 +285,7 @@ export const projects: Project[] = [
     tagline: 'The Figma plugin that pushed design files into the Workflow app',
     date: '2025',
     company: 'Workflow',
-    contribution: 'Product owner, design, full stack',
+    contribution: 'Product ownership, design, full-stack engineering',
     extras: <TryMeCursor />,
     sections: [
       {

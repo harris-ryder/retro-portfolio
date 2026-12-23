@@ -4,7 +4,7 @@ import { workClips } from '@/data/links'
 
 export default function Home() {
   return (
-    <main className="type-home min-h-dvh p-6 sm:p-10">
+    <main className="type-home min-h-dvh p-6 lg:px-[43px] lg:py-[46px]">
       {/* the Work list's clips start downloading here, so they play at once over there */}
       <PrefetchClips urls={workClips} />
       <p className="max-w-[40ch] text-balance">

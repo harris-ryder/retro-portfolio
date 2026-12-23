@@ -16,6 +16,8 @@ type Props = {
   stack?: boolean
   // the row's videos play at the same time, as one, rather than in turn (see VideoTogether)
   together?: boolean
+  // white assets, which would melt into the page, in the phones' bento box
+  boxed?: boolean
 }
 
 // Side-by-side media. Each child (Img/Video) sits in its own cell, which
@@ -23,7 +25,7 @@ type Props = {
 // shared height. The row's videos play in turn (see VideoSequence), or as
 // one when `together`. A labelled pair is a Before / After instead: one
 // slot that flips.
-export function MediaRow({ children, labels, captions, stack, together }: Props) {
+export function MediaRow({ children, labels, captions, stack, together, boxed }: Props) {
   if (labels) return <Flip labels={labels}>{children}</Flip>
   const cells = React.Children.map(children, (child, i) => {
     const props = React.isValidElement<{ width?: number; height?: number; frame?: Frame }>(child) ? child.props : {}
@@ -37,7 +39,7 @@ export function MediaRow({ children, labels, captions, stack, together }: Props)
       </figure>
     )
   })
-  const rowClass = `media-row${stack ? ' media-row--stack' : ''}`
+  const rowClass = `media-row${stack ? ' media-row--stack' : ''}${boxed ? ' media-row--boxed' : ''}`
   // together: the captions lead the row in one of their own
   if (together) return (
     <div className="media-together">

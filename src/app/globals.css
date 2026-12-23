@@ -225,8 +225,7 @@
     max-width: calc(var(--frame-media-h) * var(--ar, 1));
 }
 /* a pair of phones sits in one bento box, a grey tile as wide as the
-   column. Each has its caption, "(01)", a little smaller than the page's
-   text, to its left and level with the status bar; in a box too narrow
+   column. Each has its caption, "(01)", to its left and level with the status bar; in a box too narrow
    for that the caption sits above its phone, in the box's padding */
 .frame-article .media-row:has(> .media-cell > .phone-frame) {
     container-type: inline-size;
@@ -240,8 +239,6 @@
     position: relative;
 }
 .media-cell:has(> .phone-frame) > figcaption {
-    font-size: 12px;
-    line-height: 1.6;
     color: var(--color-body);
     text-align: left;
     white-space: nowrap;
@@ -267,7 +264,7 @@
         max-width: none;
     }
     .frame-article .media-cell:has(> .phone-frame) > figcaption {
-        top: 8px;
+        top: 6px;
         right: 100%;
         bottom: auto;
         left: auto;
@@ -278,14 +275,29 @@
         width: calc(var(--frame-media-h) * var(--ar)) !important;
     }
 }
+/* white assets sit in the same box, so their edges show: sheets of paper
+   (MediaRow's boxed), and the Workflow demos' windows */
+.frame-article .media-row--boxed {
+    justify-content: center;
+    gap: clamp(12px, 3%, 24px);
+    padding: clamp(16px, 5.2%, 40px);
+    border-radius: var(--squircle-radius);
+    background: var(--color-tile);
+}
+.frame-article .media-row--boxed .media-wrapper {
+    border-radius: 4px;
+}
 .frame-article .wf-demo {
-    /* its height is the demo's own shape plus 48px of padding (32px across) */
-    width: min(100%, calc((var(--frame-media-h) - 48px) * var(--ar, 1.15) + 32px));
+    width: 100%;
     margin: 0;
     border: none;
-    border-radius: 0;
     box-shadow: none;
-    background-color: var(--color-page);
+    background-color: var(--color-tile);
+}
+.frame-article .wf-demo > div {
+    /* its height is the demo's own shape plus 48px of padding (32px across) */
+    width: min(100%, calc((var(--frame-media-h) - 48px) * var(--ar, 1.15) + 32px));
+    margin-inline: auto;
 }
 
 /* ---- Workflow plugin demos: keyframes + font scope ---- */
