@@ -1,7 +1,7 @@
 'use client'
 
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { onceItsTurn } from '@/components/inView'
+import { onEachTurn } from '@/components/inView'
 
 // The videos in one row play together on one clock: they start as one once
 // the longest is fully on screen, a shorter one holds its last frame while
@@ -90,8 +90,9 @@ export function VideoTogether({ children }: { children: ReactNode }) {
     lead.addEventListener('seeked', sync)
     lead.addEventListener('timeupdate', sync)
     lead.addEventListener('ended', restart)
-    // the round opens once the lead is fully on screen
-    const stop = onceItsTurn(lead, () => void lead.play().catch(() => {}), v => videos.current.includes(v))
+    // the round opens once the lead is fully on screen, and carries on
+    // each time it comes back
+    const stop = onEachTurn(lead, () => void lead.play().catch(() => {}), v => videos.current.includes(v))
     return () => {
       stop()
       lead.removeEventListener('play', sync)

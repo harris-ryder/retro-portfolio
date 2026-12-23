@@ -3,7 +3,7 @@
 import { Children, Fragment, isValidElement, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { SequenceContext, type Sequence } from '@/components/VideoSequence'
 import type { Frame } from '@/components/Video'
-import { onceItsTurn, reducedMotion } from '@/components/inView'
+import { onEachTurn, reducedMotion } from '@/components/inView'
 
 type Props = {
   children: ReactNode
@@ -34,12 +34,16 @@ export function Flip({ children, labels, hold = 4000 }: Props) {
   // videos inside neither autoplay nor loop; this component plays them
   const sequence = useMemo<Sequence>(() => ({ register: () => () => {} }), [])
 
-  // the round waits for the slot to be fully on screen
+  // the round waits for the slot to be fully on screen, and carries on
+  // from the asset on show when the slot comes back
   useEffect(() => {
     const slot = slotRef.current
-    if (!slot || started) return
-    return onceItsTurn(slot, () => setStarted(true))
-  }, [started])
+    if (!slot) return
+    return onEachTurn(slot, () => {
+      setStarted(true)
+      void slot.querySelector<HTMLVideoElement>('.flip-item[data-on="true"] video')?.play().catch(() => {})
+    })
+  }, [])
 
   useEffect(() => {
     const slot = slotRef.current

@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useVideoSequence } from '@/components/VideoSequence'
 import { VideoControls } from '@/components/VideoControls'
 import { useVideoTogether } from '@/components/VideoTogether'
-import { onceItsTurn } from '@/components/inView'
+import { onEachTurn } from '@/components/inView'
 
 type Props = {
   src: string
@@ -90,12 +90,12 @@ export function Video({ src, width, height, wrapperStyle, displayHeight, frame, 
   }, [sequence])
 
   // on its own, the video loops, but holds its first frame until it is
-  // fully on screen (a row's provider does the same for its first video)
+  // fully on screen, and carries on when it comes back (a row's provider does the same for its first video)
   const grouped = !!sequence || !!together
   useEffect(() => {
     const v = ref.current
     if (grouped || !v) return
-    return onceItsTurn(v, () => void v.play().catch(() => {}))
+    return onEachTurn(v, () => void v.play().catch(() => {}))
   }, [grouped])
 
   const card = (

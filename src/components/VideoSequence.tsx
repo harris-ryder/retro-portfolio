@@ -1,7 +1,7 @@
 'use client'
 
 import { createContext, useContext, useMemo, useRef, type ReactNode } from 'react'
-import { onceItsTurn } from '@/components/inView'
+import { onEachTurn } from '@/components/inView'
 
 // The videos in one row play in turn: the first starts once it is fully
 // on screen, holds its last frame when it ends, then the next plays, and
@@ -19,7 +19,9 @@ export const useVideoSequence = () => useContext(SequenceContext)
 
 export function VideoSequence({ children }: { children: ReactNode }) {
   const videos = useRef<HTMLVideoElement[]>([])
-  const started = useRef(false)
+  const watched = useRef(false)
+  // the one the round has reached
+  const current = useRef<HTMLVideoElement | null>(null)
 
   const value = useMemo<Sequence>(() => ({
     register(video) {
@@ -34,27 +36,30 @@ export function VideoSequence({ children }: { children: ReactNode }) {
         void next.play().catch(() => {})
       }
       const onPlay = () => {
+        current.current = video
         for (const other of videos.current) if (other !== video && !other.paused) other.pause()
       }
       video.addEventListener('ended', onEnded)
       video.addEventListener('play', onPlay)
-      // the first to register (document order) opens the round, once it
-      // is fully on screen; if it goes before then, the next one may
-      let waiting: (() => void) | undefined
-      if (!started.current) {
-        started.current = true
-        waiting = onceItsTurn(video, () => {
-          waiting = undefined
-          void video.play().catch(() => {})
+      // the first to register (document order) stands for the row: once it
+      // is fully on screen the round opens, and each time it comes back
+      // the round carries on from the video it had reached
+      let stop: (() => void) | undefined
+      if (!watched.current) {
+        watched.current = true
+        stop = onEachTurn(video, () => {
+          if (videos.current.some(v => !v.paused)) return
+          void (current.current ?? video).play().catch(() => {})
         }, v => videos.current.includes(v))
       }
       return () => {
         video.removeEventListener('ended', onEnded)
         video.removeEventListener('play', onPlay)
         videos.current = videos.current.filter(v => v !== video)
-        if (waiting) {
-          waiting()
-          started.current = false
+        if (current.current === video) current.current = null
+        if (stop) {
+          stop()
+          watched.current = false
         }
       }
     },
