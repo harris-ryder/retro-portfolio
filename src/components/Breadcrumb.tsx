@@ -1,14 +1,17 @@
 import { Fragment } from 'react'
 import Link from 'next/link'
 
-// Between two steps, the design system's arrow (from its Figma file) at the
-// size of the text, centred on its capitals. The extra space is a pixel
-// wider before it than after, as the capitals that follow bring some of
-// their own, so the two sides look the same.
+// Between two steps, the design system's arrow (from its Figma file) at 9px,
+// drawn with a heavier line so it keeps the weight it has at 14px, in the
+// text's own colour, with the same extra space either side. It stands on the
+// baseline and is moved up half a pixel, to the middle of the capitals (an
+// alignment of half a pixel is rounded away).
 const Arrow = () => (
   <>
     {' '}
-    <img src="/images/icons/arrow-right.svg" alt="" width={24} height={24} draggable={false} className="ml-[4px] mr-[3px] inline size-[1em] align-[-0.14em]" />
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.33} strokeLinecap="round" strokeLinejoin="round" aria-hidden className="mx-[4px] inline size-[9px] -translate-y-[0.5px] align-baseline">
+      <path d="M3 12H21M13 4L21 12L13 20" />
+    </svg>
     {' '}
   </>
 )
